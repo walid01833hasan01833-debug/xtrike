@@ -38,14 +38,18 @@ function createApp() {
     return false;
   };
 
-  app.use(cors({
+  const corsOptions = {
     origin(origin, cb) {
-      return cb(null, isAllowedOrigin(origin));
+      return cb(null, isAllowedOrigin(origin) ? origin || true : false);
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
-  }));
+    optionsSuccessStatus: 204,
+  };
+
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
   app.use(cookieParser());

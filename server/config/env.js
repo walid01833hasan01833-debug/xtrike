@@ -25,8 +25,14 @@ module.exports = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   cookieSecure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : isProd,
   cookieSameSite: process.env.COOKIE_SAMESITE || (isProd ? 'none' : 'lax'),
-  // Comma separated list of extra origins allowed for CORS (same-origin is always allowed)
-  clientOrigins: (process.env.CLIENT_ORIGIN || '').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean),
+  // Comma-separated list of extra origins allowed for CORS (supports CLIENT_ORIGIN or CORS_ORIGIN)
+  clientOrigins: [
+    'https://xtrike.vercel.app',
+    ...[process.env.CLIENT_ORIGIN || '', process.env.CORS_ORIGIN || '']
+      .flatMap((v) => v.split(','))
+      .map((s) => s.trim().replace(/\/+$/, ''))
+      .filter(Boolean),
+  ].filter((v, i, arr) => arr.indexOf(v) === i),
   allowVercelPreviews: process.env.ALLOW_VERCEL_PREVIEWS === 'true',
   uploadDir: path.join(__dirname, '..', '..', 'uploads'),
   clientDir: path.join(__dirname, '..', '..', 'client'),
