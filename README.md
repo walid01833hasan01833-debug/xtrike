@@ -67,11 +67,7 @@ npm test
 
 ## Development Demo Accounts
 
-> **DEVELOPMENT ONLY — Never use these credentials in production.**
 
-| Role | Email | Password | Notes |
-|---|---|---|---|
-| Admin | `admin@xtrike.local` | `Admin@12345` | Full approval queues, user/sport/review management |
 | Member | `kamal.hossain@xtrike.local` | `Member@12345` | Hirer, tournament organizer, pending player profile |
 | Member | `rakibul.hasan@xtrike.local` | `Member@12345` | Verified top-rated Cricket player |
 
