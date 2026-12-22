@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XTRIKE | Discover, Hire and Compete - Bangladesh's Sports Platform</title>
+  <meta name="description" content="XTRIKE is Bangladesh's sports discovery, player hiring and tournament platform for cricket, football, esports, futsal, tape tennis and more.">
+  <meta name="theme-color" content="#0B1220">
+  <link rel="icon" href="/assets/logo-mark.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header id="site-nav"></header>
+  <main id="main">
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div>
+          <span class="eyebrow">Bangladesh's sports platform</span>
+          <h1 class="mt-1">Get discovered.<span class="accent">Get hired. Get ranked.</span></h1>
+          <p class="lead">Build a profile for every sport you play, find verified players for your next match, and run tournaments that fill up - cricket, football, esports, futsal, tape tennis and beyond.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="/players.html">Find players <i data-lucide="arrow-right"></i></a>
+            <a class="btn btn-secondary btn-lg" href="/register.html">Create player profile</a>
+          </div>
+          <div class="hero-tags">
+            <span class="badge accent"><i data-lucide="shield-check"></i> Admin-verified listings</span>
+            <span class="badge"><i data-lucide="star"></i> Ratings only after completed hires</span>
+            <span class="badge"><i data-lucide="map-pin"></i> All 64 districts</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sports">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">Four sections, one platform</span><h2>Choose your game</h2><p class="lead">Every sport gets the same visibility - from cricket and football to tape tennis, futsal and mobile esports.</p></div>
+        <div class="grid grid-4" id="sport-cards"></div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="container">
+        <div class="section-head row"><div><span class="eyebrow">Verified talent</span><h2>Featured players</h2></div><a class="btn btn-secondary btn-sm" href="/players.html">Browse all players <i data-lucide="arrow-right"></i></a></div>
+        <div class="grid grid-auto wide" id="featured-players"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head row"><div><span class="eyebrow">Ranked by weighted score</span><h2>Top-rated players</h2></div><a class="btn btn-secondary btn-sm" href="/leaderboard.html">Full leaderboard <i data-lucide="arrow-right"></i></a></div>
+        <div class="grid grid-auto wide" id="top-players"></div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="container">
+        <div class="section-head row"><div><span class="eyebrow">Registration open</span><h2>Upcoming tournaments</h2></div><a class="btn btn-secondary btn-sm" href="/tournaments.html">All tournaments <i data-lucide="arrow-right"></i></a></div>
+        <div class="grid grid-auto" id="upcoming-tournaments"></div>
+        <div class="section-head" style="margin-top:56px"><span class="eyebrow">Fresh on the platform</span><h2>Recently added</h2></div>
+        <div class="grid grid-auto" id="recent-tournaments"></div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">How XTRIKE works</span><h2>From profile to podium in four steps</h2></div>
+        <div class="grid grid-4">
+          <div class="card step"><span class="n">01</span><div class="ic"><i data-lucide="id-card"></i></div><h3>Create your profile</h3><p>Add a profile for every sport you play with your role, experience, district and hire rate. An admin reviews it before it goes public.</p></div>
+          <div class="card step"><span class="n">02</span><div class="ic"><i data-lucide="search"></i></div><h3>Get found &amp; hired</h3><p>Hirers search by sport, position, district and rating, then send a structured hire request with event, date and payment.</p></div>
+          <div class="card step"><span class="n">03</span><div class="ic"><i data-lucide="trophy"></i></div><h3>Host or join tournaments</h3><p>Any member can post a tournament. Players, teams and esports squads register online and organizers manage every entry.</p></div>
+          <div class="card step"><span class="n">04</span><div class="ic"><i data-lucide="chart-no-axes-column"></i></div><h3>Earn a ranking</h3><p>Only completed hires can be rated, so ratings are genuine. Scores feed sport-wise leaderboards by district and month.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">Platform statistics</span><h2>XTRIKE in numbers</h2></div>
+        <div class="grid grid-4" id="platform-stats"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-band">
+          <div><span class="eyebrow">Ready to play?</span><h2 class="mt-1">Put your name on the map.</h2><p class="lead mt-1">Join free. Create a profile in minutes and start getting hire requests from teams across the country.</p></div>
+          <div class="row wrap"><a class="btn btn-primary btn-lg" href="/register.html">Join XTRIKE</a><a class="btn btn-secondary btn-lg" href="/tournament-new.html">Host a tournament</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/vendor/lucide.js"></script>
+  <script type="module" src="/js/pages/home.js"></script>
+</body>
+</html>

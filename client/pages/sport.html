@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sport Section | XTRIKE</title>
+  <meta name="theme-color" content="#0B1220">
+  <link rel="icon" href="/assets/logo-mark.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header id="site-nav"></header>
+  <main>
+    <div id="sport-hero" class="banner-hero" style="height:260px">
+      <div class="container" style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:28px">
+        <div class="crumbs"><a href="/">Home</a> <span>/</span> <span id="crumb-name">Sport</span></div>
+        <h1 id="sport-title">Sport</h1>
+        <p class="lead mt-1" id="sport-blurb"></p>
+      </div>
+    </div>
+
+    <div class="container" style="padding-top:24px">
+      <div class="chips" id="sub-sports"></div>
+      <div class="tabs mt-2" id="sport-tabs">
+        <button class="tab active" data-tab="players"><i data-lucide="users"></i> Players</button>
+        <button class="tab" data-tab="tournaments"><i data-lucide="trophy"></i> Tournaments</button>
+        <button class="tab" data-tab="leaderboard"><i data-lucide="chart-no-axes-column"></i> Leaderboard</button>
+      </div>
+    </div>
+
+    <section class="section" style="padding-top:28px">
+      <div class="container">
+        <div id="tab-players" class="stack gap-lg">
+          <div>
+            <div class="row between mb-2"><h3>Featured players</h3></div>
+            <div class="grid grid-auto wide" id="featured-grid"></div>
+          </div>
+          <form class="filters" id="sp-filters">
+            <div class="field always">
+              <label for="sp-q">Search</label>
+              <div class="input-icon"><i data-lucide="search"></i><input class="input" id="sp-q" placeholder="Name, role, game ID…"></div>
+            </div>
+            <div class="field">
+              <label for="sp-pos">Position / Role</label>
+              <select class="select" id="sp-pos"></select>
+            </div>
+            <div class="field">
+              <label for="sp-dist">District</label>
+              <select class="select" id="sp-dist"></select>
+            </div>
+            <div class="field">
+              <label for="sp-sort">Sort by</label>
+              <select class="select" id="sp-sort">
+                <option value="top">Top ranked</option>
+                <option value="rating">Highest rated</option>
+                <option value="hires">Most hires</option>
+                <option value="rateLow">Rate: low to high</option>
+              </select>
+            </div>
+          </form>
+          <div class="grid grid-auto wide" id="players-grid"></div>
+          <div class="pagination" id="players-pager"></div>
+        </div>
+
+        <div id="tab-tournaments" class="hide stack gap-lg">
+          <div class="row between wrap">
+            <h3>Tournaments</h3>
+            <a class="btn btn-primary btn-sm" href="/tournament-new.html"><i data-lucide="plus"></i> Host a tournament</a>
+          </div>
+          <div class="grid grid-auto" id="tournaments-grid"></div>
+        </div>
+
+        <div id="tab-leaderboard" class="hide stack gap-lg">
+          <div class="row between wrap">
+            <h3>Top rankings</h3>
+            <div class="row wrap">
+              <select class="select" id="lb-dist" style="width:auto;height:36px"></select>
+              <select class="select" id="lb-period" style="width:auto;height:36px">
+                <option value="all">All time</option>
+                <option value="month">This month</option>
+              </select>
+            </div>
+          </div>
+          <div id="lb-body"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/vendor/lucide.js"></script>
+  <script type="module" src="/js/pages/sport.js"></script>
+</body>
+</html>

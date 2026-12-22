@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="g" cx="70%" cy="20%" r="80%"><stop offset="0" stop-color="#22345a"/><stop offset="1" stop-color="#0B1220"/></radialGradient>
+    <linearGradient id="turf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16263f"/><stop offset="1" stop-color="#0d1a2c"/></linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g transform="translate(600 470) scale(1 .55) rotate(0)" stroke="#C6F36B" stroke-opacity=".42" stroke-width="3" fill="none">
+    <rect x="-520" y="-420" width="1040" height="840" fill="url(#turf)" fill-opacity=".8"/>
+    <line x1="-520" y1="0" x2="520" y2="0"/><circle r="110"/><circle r="5" fill="#C6F36B"/>
+    <rect x="-260" y="-420" width="520" height="190"/><rect x="-120" y="-420" width="240" height="80"/>
+    <rect x="-260" y="230" width="520" height="190"/><rect x="-120" y="340" width="240" height="80"/>
+    <path d="M-110 -230a110 110 0 0 0 220 0M-110 230a110 110 0 0 1 220 0"/>
+  </g>
+  <circle cx="930" cy="170" r="150" fill="#C6F36B" fill-opacity=".06"/>
+</svg>

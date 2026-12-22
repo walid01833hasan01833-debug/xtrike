@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Host a Tournament | XTRIKE</title>
+  <meta name="theme-color" content="#0B1220">
+  <link rel="icon" href="/assets/logo-mark.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header id="site-nav"></header>
+  <main>
+    <div class="page-head">
+      <div class="container">
+        <div class="crumbs"><a href="/">Home</a> <span>/</span> <a href="/tournaments.html">Tournaments</a> <span>/</span> <span>Host</span></div>
+        <h1 id="page-title">Host a Tournament</h1>
+        <p class="lead mt-1">Submit your tournament for admin approval. Once approved, players, teams and squads can register online.</p>
+      </div>
+    </div>
+
+    <section class="section" style="padding-top:28px">
+      <div class="container" style="max-width:780px">
+        <form id="t-form" class="card card-pad stack" novalidate>
+          <div class="form-grid two">
+            <div class="field span-2">
+              <label for="name">Tournament name <span class="req">*</span></label>
+              <input class="input" id="name" name="name" placeholder="e.g. Dhaka Winter Futsal Cup" required>
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="sport">Sport / Game <span class="req">*</span></label>
+              <select class="select" id="sport" name="sport" required></select>
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="format">Format <span class="req">*</span></label>
+              <select class="select" id="format" name="format"></select>
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="entryFee">Entry fee (৳)</label>
+              <input class="input" id="entryFee" name="entryFee" type="number" min="0" value="0">
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="prize">Prize pool</label>
+              <input class="input" id="prize" name="prize" placeholder="e.g. ৳50,000 + trophy">
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="mode">Mode <span class="req">*</span></label>
+              <select class="select" id="mode" name="mode">
+                <option value="Venue">In-person Venue</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="slots">Available slots <span class="req">*</span></label>
+              <input class="input" id="slots" name="slots" type="number" min="2" max="1024" value="16" required>
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field venue-only">
+              <label for="venue">Venue <span class="req">*</span></label>
+              <input class="input" id="venue" name="venue" placeholder="Stadium or ground name">
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field venue-only">
+              <label for="district">District <span class="req">*</span></label>
+              <select class="select" id="district" name="district"></select>
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="startDate">Start date <span class="req">*</span></label>
+              <input class="input" id="startDate" name="startDate" type="date" required>
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="endDate">End date <span class="req">*</span></label>
+              <input class="input" id="endDate" name="endDate" type="date" required>
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="registrationDeadline">Registration deadline <span class="req">*</span></label>
+              <input class="input" id="registrationDeadline" name="registrationDeadline" type="date" required>
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="banner">Banner image (optional, max 3 MB)</label>
+              <input class="input" id="banner" name="banner" type="file" accept="image/jpeg,image/png,image/webp">
+              <div class="field-error" role="alert"></div>
+            </div>
+            <div class="field span-2">
+              <label for="description">Description</label>
+              <textarea class="textarea" id="description" name="description" placeholder="Tell players and teams about the tournament…"></textarea>
+            </div>
+            <div class="field span-2">
+              <label for="rules">Rules &amp; guidelines</label>
+              <textarea class="textarea" id="rules" name="rules" style="min-height:130px" placeholder="Team size, match duration, reporting time, fair play rules…"></textarea>
+            </div>
+          </div>
+          <div class="hint"><i data-lucide="info"></i><div>Payment is handled offline between the organizer and participants. XTRIKE only displays and records the fee.</div></div>
+          <div class="row between wrap">
+            <a class="btn btn-ghost" href="/tournaments.html">Cancel</a>
+            <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">Submit for approval</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/vendor/lucide.js"></script>
+  <script type="module" src="/js/pages/tournament-new.js"></script>
+</body>
+</html>

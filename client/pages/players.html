@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Player Directory | XTRIKE</title>
+  <meta name="theme-color" content="#0B1220">
+  <link rel="icon" href="/assets/logo-mark.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header id="site-nav"></header>
+  <main>
+    <div class="page-head">
+      <div class="container">
+        <div class="crumbs"><a href="/">Home</a> <span>/</span> <span>Players</span></div>
+        <div class="row between wrap">
+          <div>
+            <h1>Player Directory</h1>
+            <p class="lead mt-1">Search admin-approved players across all sports and districts in Bangladesh.</p>
+          </div>
+          <a class="btn btn-primary" href="/dashboard.html#profiles"><i data-lucide="plus"></i> Create profile</a>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" style="padding-top:28px">
+      <div class="container stack gap-lg">
+        <div class="row between wrap">
+          <div class="chips" id="cat-chips"></div>
+          <button class="btn btn-secondary btn-sm filter-toggle" id="filter-toggle"><i data-lucide="sliders-horizontal"></i> Filters</button>
+        </div>
+
+        <form class="filters" id="filter-form">
+          <div class="field always">
+            <label for="f-q">Search</label>
+            <div class="input-icon">
+              <i data-lucide="search"></i>
+              <input class="input" id="f-q" name="q" placeholder="Name, role, game ID…">
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-sport">Sport / Game</label>
+            <select class="select" id="f-sport" name="sport"></select>
+          </div>
+          <div class="field">
+            <label for="f-position">Position / Role</label>
+            <select class="select" id="f-position" name="position"></select>
+          </div>
+          <div class="field">
+            <label for="f-district">District</label>
+            <select class="select" id="f-district" name="district"></select>
+          </div>
+          <div class="field">
+            <label for="f-maxRate">Max Hire Rate (৳)</label>
+            <input class="input" id="f-maxRate" name="maxRate" type="number" min="0" step="100" placeholder="e.g. 3000">
+          </div>
+          <div class="field">
+            <label for="f-minRating">Min Rating</label>
+            <select class="select" id="f-minRating" name="minRating">
+              <option value="">Any rating</option>
+              <option value="4.5">4.5+ stars</option>
+              <option value="4">4.0+ stars</option>
+              <option value="3">3.0+ stars</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-sort">Sort by</label>
+            <select class="select" id="f-sort" name="sort">
+              <option value="top">Top ranked</option>
+              <option value="rating">Highest rated</option>
+              <option value="hires">Most hires</option>
+              <option value="rateLow">Rate: low to high</option>
+              <option value="rateHigh">Rate: high to low</option>
+              <option value="newest">Newest</option>
+            </select>
+          </div>
+          <div class="field" style="justify-content:flex-end">
+            <div class="row wrap" style="height:40px">
+              <label class="check"><input type="checkbox" id="f-verified" name="verified" value="1"> Verified only</label>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset-btn" style="margin-left:auto">Reset</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="row between small muted">
+          <span id="result-count">Loading players…</span>
+        </div>
+
+        <div class="grid grid-auto wide" id="player-grid"></div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/vendor/lucide.js"></script>
+  <script type="module" src="/js/pages/players.js"></script>
+</body>
+</html>

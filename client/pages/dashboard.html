@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Member Dashboard | XTRIKE</title>
+  <meta name="theme-color" content="#0B1220">
+  <link rel="icon" href="/assets/logo-mark.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header id="site-nav"></header>
+  <main>
+    <div class="container shell">
+      <aside class="side" id="dash-nav">
+        <div class="title">Dashboard</div>
+        <button class="active" data-panel="overview"><i data-lucide="layout-dashboard"></i> Overview</button>
+        <button data-panel="profiles"><i data-lucide="id-card"></i> My Profiles</button>
+        <button data-panel="hires"><i data-lucide="send"></i> Sent Hires</button>
+        <button data-panel="received"><i data-lucide="inbox"></i> Received Hires</button>
+        <button data-panel="tournaments"><i data-lucide="trophy"></i> My Tournaments</button>
+        <button data-panel="registrations"><i data-lucide="clipboard-list"></i> Registrations</button>
+        <button data-panel="teams"><i data-lucide="users"></i> Teams &amp; Squads</button>
+        <button data-panel="notifications"><i data-lucide="bell"></i> Notifications</button>
+        <button data-panel="settings"><i data-lucide="settings"></i> Settings</button>
+      </aside>
+      <div id="dash-panel" class="stack gap-lg" style="min-width:0">
+        <div class="skeleton tall"></div>
+      </div>
+    </div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/vendor/lucide.js"></script>
+  <script type="module" src="/js/pages/dashboard.js"></script>
+</body>
+</html>

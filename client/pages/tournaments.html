@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tournaments | XTRIKE</title>
+  <meta name="theme-color" content="#0B1220">
+  <link rel="icon" href="/assets/logo-mark.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header id="site-nav"></header>
+  <main>
+    <div class="page-head">
+      <div class="container">
+        <div class="crumbs"><a href="/">Home</a> <span>/</span> <span>Tournaments</span></div>
+        <div class="row between wrap">
+          <div>
+            <h1>Tournaments</h1>
+            <p class="lead mt-1">Discover verified tournaments across Bangladesh and register online.</p>
+          </div>
+          <a class="btn btn-primary" href="/tournament-new.html"><i data-lucide="plus"></i> Host a tournament</a>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" style="padding-top:28px">
+      <div class="container stack gap-lg">
+        <div class="chips" id="phase-chips">
+          <button class="chip active" data-phase="">All</button>
+          <button class="chip" data-phase="open">Registration Open</button>
+          <button class="chip" data-phase="upcoming">Upcoming</button>
+          <button class="chip" data-phase="live">Live</button>
+          <button class="chip" data-phase="completed">Completed</button>
+        </div>
+
+        <form class="filters" id="t-filters">
+          <div class="field always">
+            <label for="t-q">Search</label>
+            <div class="input-icon"><i data-lucide="search"></i><input class="input" id="t-q" placeholder="Tournament name…"></div>
+          </div>
+          <div class="field">
+            <label for="t-sport">Sport / Game</label>
+            <select class="select" id="t-sport"></select>
+          </div>
+          <div class="field">
+            <label for="t-district">District</label>
+            <select class="select" id="t-district"></select>
+          </div>
+          <div class="field">
+            <label for="t-fee">Entry fee</label>
+            <select class="select" id="t-fee">
+              <option value="">Any fee</option>
+              <option value="free">Free only</option>
+              <option value="paid">Paid only</option>
+            </select>
+          </div>
+        </form>
+
+        <div class="small muted" id="t-count">Loading tournaments…</div>
+        <div class="grid grid-auto" id="t-grid"></div>
+        <div class="pagination" id="t-pager"></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/vendor/lucide.js"></script>
+  <script type="module" src="/js/pages/tournaments.js"></script>
+</body>
+</html>

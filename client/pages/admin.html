@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Panel | XTRIKE</title>
+  <meta name="theme-color" content="#0B1220">
+  <link rel="icon" href="/assets/logo-mark.svg">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header id="site-nav"></header>
+  <main>
+    <div class="container shell">
+      <aside class="side" id="admin-nav">
+        <div class="title">Administration</div>
+        <button class="active" data-panel="overview"><i data-lucide="bar-chart-3"></i> Overview</button>
+        <button data-panel="players"><i data-lucide="id-card"></i> Players <span class="count hide" id="c-players">0</span></button>
+        <button data-panel="hires"><i data-lucide="handshake"></i> Hires <span class="count hide" id="c-hires">0</span></button>
+        <button data-panel="tournaments"><i data-lucide="trophy"></i> Tournaments <span class="count hide" id="c-tournaments">0</span></button>
+        <button data-panel="users"><i data-lucide="users"></i> Users</button>
+        <button data-panel="sports"><i data-lucide="medal"></i> Sports &amp; Games</button>
+        <button data-panel="reviews"><i data-lucide="message-square-warning"></i> Reviews <span class="count hide" id="c-reviews">0</span></button>
+      </aside>
+      <div id="admin-panel" class="stack gap-lg" style="min-width:0">
+        <div class="skeleton tall"></div>
+      </div>
+    </div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/vendor/lucide.js"></script>
+  <script type="module" src="/js/pages/admin.js"></script>
+</body>
+</html>

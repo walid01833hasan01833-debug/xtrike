@@ -1,0 +1,53 @@
+import { api } from '../lib/api.js';
+import { boot } from '../lib/layout.js';
+import { CATEGORY_META, SPORT_IMG, emptyState, errorState, icon, playerCard, refreshIcons, skeletons, tournamentCard } from '../lib/ui.js';
+
+boot({ active: 'home' });
+
+const $ = (id) => document.getElementById(id);
+
+function sportCards() {
+  const cats = [['cricket', 'Cricket'], ['football', 'Football'], ['esports', 'Esports'], ['others', 'Others']];
+  const sub = { cricket: 'Batters · Bowlers · Keepers', football: 'Strikers · Keepers · Defenders', esports: 'PUBG · Free Fire · eFootball', others: 'Futsal · Tape Tennis · Kabaddi' };
+  $('sport-cards').innerHTML = cats.map(([slug, name]) => `
+    <a class="sport-card" href="/sport.html?c=${slug}">
+      <div class="bg" style="background-image:url('${SPORT_IMG[name]}')"></div>
+      <div class="body"><span class="badge accent">${icon(CATEGORY_META[slug].icon)} ${sub[slug]}</span><h3 class="mt-1">${name}</h3><span class="go">Explore ${icon('arrow-right')}</span></div>
+    </a>`).join('');
+}
+
+async function section(el, loader, render, empty) {
+  const run = async () => {
+    el.innerHTML = skeletons(4);
+    try {
+      const items = await loader();
+      el.innerHTML = items.length ? items.map(render).join('') : `<div style="grid-column:1/-1">${emptyState(empty)}</div>`;
+    } catch (e) {
+      el.innerHTML = `<div style="grid-column:1/-1">${errorState(e.message)}</div>`;
+    }
+    refreshIcons(el);
+  };
+  el.addEventListener('click', (ev) => { if (ev.target.closest('[data-retry]')) run(); });
+  run();
+}
+
+sportCards();
+section($('featured-players'), async () => (await api.get('/players/featured', { limit: 4 })).players, playerCard,
+  { icon: 'users', title: 'No featured players yet', text: 'Approved, verified players will appear here.' });
+section($('top-players'), async () => (await api.get('/players/top-rated', { limit: 4 })).players, playerCard,
+  { icon: 'star', title: 'No ratings yet', text: 'Players appear here after their first completed, rated hire.' });
+section($('upcoming-tournaments'), async () => (await api.get('/tournaments', { phase: 'open', limit: 3 })).tournaments, tournamentCard,
+  { icon: 'trophy', title: 'No open tournaments right now', text: 'Check back soon, or host your own.', action: '<a class="btn btn-primary btn-sm" href="/tournament-new.html">Host a tournament</a>' });
+section($('recent-tournaments'), async () => (await api.get('/tournaments', { sort: 'newest', limit: 3 })).tournaments, tournamentCard,
+  { icon: 'trophy', title: 'Nothing posted yet', text: 'New approved tournaments show up here.' });
+
+(async () => {
+  try {
+    const { stats } = await api.get('/stats');
+    const items = [['users', stats.players, 'Approved players'], ['trophy', stats.tournaments, 'Tournaments'], ['handshake', stats.completedHires, 'Completed hires'], ['medal', stats.sports, 'Sports & games']];
+    $('platform-stats').innerHTML = items.map(([ic, n, l]) => `<div class="stat-card"><span class="ic">${icon(ic)}</span><div class="num">${Number(n).toLocaleString('en-IN')}</div><div class="lbl">${l}</div></div>`).join('');
+  } catch (e) {
+    $('platform-stats').innerHTML = `<div style="grid-column:1/-1">${errorState(e.message, false)}</div>`;
+  }
+  refreshIcons($('platform-stats'));
+})();
