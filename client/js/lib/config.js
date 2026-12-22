@@ -5,4 +5,4 @@
  *   - <meta name="xtrike-api-base" content="https://<service>.onrender.com">
  * Localhost / 127.0.0.1 always defaults to '' (same-origin local server).
  */
-export const DEFAULT_PROD_API_BASE = '';
+export const DEFAULT_PROD_API_BASE = 'https://xtrike-backend.onrender.com';
