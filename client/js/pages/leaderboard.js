@@ -49,7 +49,7 @@ async function load() {
       refreshIcons($('podium'));
     }
 
-    $('lb-table').innerHTML = `<div class="table-wrap"><table class="table">
+    $('lb-table').innerHTML = `<div class="table-wrap"><table class="table lb">
       <thead><tr><th>Rank</th><th>Player</th><th>Sport</th><th>District</th><th>Rating</th><th>Completed Hires</th><th style="text-align:right">Score</th></tr></thead>
       <tbody>${rows.map((r) => `
         <tr>

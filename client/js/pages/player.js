@@ -1,6 +1,6 @@
 import { api, getUser } from '../lib/api.js';
 import { boot } from '../lib/layout.js';
-import { avatar, confirmDialog, emptyState, errorState, esc, fieldError, fmtDate, fmtMoney, formObject, icon, openModal, param, refreshIcons, setBusy, showFieldErrors, stars, statusBadge, toast, verifiedMark } from '../lib/ui.js';
+import { avatar, confirmDialog, emptyState, errorState, esc, fieldError, fmtDate, fmtMoney, formObject, icon, mobileCta, openModal, param, refreshIcons, setBusy, showFieldErrors, stars, statusBadge, toast, verifiedMark } from '../lib/ui.js';
 
 const body = document.getElementById('page-body');
 
@@ -185,7 +185,10 @@ function openHireModal(player, user) {
 
     refreshIcons(body);
     const hireBtn = document.getElementById('hire-btn');
-    if (hireBtn) hireBtn.addEventListener('click', () => openHireModal(p, user));
+    if (hireBtn) {
+      hireBtn.addEventListener('click', () => openHireModal(p, user));
+      mobileCta({ price: fmtMoney(p.hireRate), sub: 'Hire rate', label: `Hire ${p.playerName.split(' ')[0]}`, iconName: 'handshake', onClick: () => openHireModal(p, user) });
+    }
 
     body.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-report]');

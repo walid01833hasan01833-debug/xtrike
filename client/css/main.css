@@ -478,3 +478,202 @@ button.stat-card:hover { border-color: var(--accent-line); transform: translateY
 .mono-steps { counter-reset: s; }
 .fade-in { animation: fade 0.4s var(--ease); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* ==========================================================================
+   MOBILE / TOUCH OPTIMISATION (iOS Safari + Android Chrome)
+   Appended last so it overrides the desktop-first component rules above.
+   ========================================================================== */
+html { -webkit-tap-highlight-color: transparent; text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; }
+.card, .kv dd, .player-card .name, .t-card h3, .item-card h3 { overflow-wrap: anywhere; }
+.container { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+.footer-bottom { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+input[type='date'], input[type='datetime-local'] { -webkit-appearance: none; appearance: none; min-height: 44px; }
+.overlay { height: 100vh; height: 100dvh; }
+.modal { max-height: 92vh; max-height: 92dvh; }
+.mobile-cta { display: none; }
+
+/* no sticky-hover jitter on touch devices */
+@media (hover: none) {
+  .card-hover:hover, .sport-card:hover, button.stat-card:hover { transform: none; }
+  .sport-card:hover .bg { transform: none; }
+}
+
+@media (max-width: 959px) {
+  .nav-menu { max-height: calc(100vh - var(--nav-h)); max-height: calc(100dvh - var(--nav-h)); padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .nav-menu a { padding: 14px 8px; font-size: 1rem; border-bottom: 1px solid var(--border); }
+  .nav-menu a:last-of-type { border-bottom: 0; }
+}
+
+@media (max-width: 639px) {
+  :root { --nav-h: 58px; }
+  body { font-size: 15px; }
+  .container { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+
+  /* iOS zooms the page when a focused input is < 16px - keep every control at 16px */
+  .input, .select, .textarea, .filters .select, .filters .input { font-size: 16px; }
+  .input, .select { height: 46px; }
+  .filters .select, .filters .input { height: 44px; }
+
+  /* comfortable touch targets */
+  .btn { min-height: 44px; }
+  .btn-sm { height: 40px; min-height: 40px; padding: 0 14px; }
+  .btn-lg { height: 50px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .chip { height: 38px; }
+  .tab { padding: 14px 14px; }
+  .pagination button { min-width: 42px; height: 42px; }
+
+  /* tighter vertical rhythm - long marketing copy is hidden to save space */
+  .section { padding: 36px 0; }
+  .section-head { margin-bottom: 18px; }
+  h1 { font-size: clamp(2.1rem, 10vw, 2.6rem); }
+  h2 { font-size: clamp(1.55rem, 7vw, 1.9rem); }
+  .lead { font-size: 0.95rem; }
+  .page-head .lead, .section-head .lead, .cta-band .lead, #sport-blurb { display: none; }
+  .page-head { padding: 22px 0 18px; }
+  .page-head h1 { font-size: 2rem; }
+  .page-head .row.between { align-items: stretch; }
+  .page-head .row.between .btn { width: 100%; }
+  .section-head.row .btn { align-self: flex-start; }
+  .card-pad { padding: 16px; }
+  .crumbs { font-size: 0.75rem; margin-bottom: 8px; }
+
+  /* hero */
+  .hero-bg { background-position: 68% center; }
+  .hero::before { background: linear-gradient(0deg, var(--bg) 0%, rgba(11, 18, 32, 0.9) 45%, rgba(11, 18, 32, 0.6) 100%); }
+  .hero-inner { padding: 44px 0 36px; gap: 24px; }
+  .hero .lead { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 12px; }
+  .hero-cta { flex-direction: column; margin-top: 20px; }
+  .hero-cta .btn { width: 100%; }
+  .hero-tags { margin-top: 18px; }
+  .hero-tags .badge:nth-child(n + 3) { display: none; }
+
+  /* grids: 2-up for compact tiles, 1-up for text-heavy ones */
+  .grid { gap: 12px; }
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .grid-4.one-col-mobile { grid-template-columns: 1fr; }
+  .stat-card { padding: 14px; gap: 8px; }
+  .stat-card .num { font-size: 1.8rem; }
+  .stat-card .ic { width: 34px; height: 34px; }
+
+  /* sport tiles */
+  #sport-cards { grid-template-columns: 1fr 1fr; }
+  .sport-card { min-height: 190px; }
+  .sport-card .body { padding: 14px; }
+  .sport-card .body .badge { display: none; }
+  .sport-card h3 { font-size: 1.5rem; margin-top: 0; }
+
+  /* home carousels: swipe horizontally instead of a very tall single column */
+  .h-scroll-mobile { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: -16px; padding: 2px 16px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .h-scroll-mobile::-webkit-scrollbar { display: none; }
+  .h-scroll-mobile > * { flex: 0 0 82%; scroll-snap-align: start; }
+  .h-scroll-mobile > [style*='grid-column'] { flex: 0 0 100%; }
+  .h-scroll-mobile .skeleton { flex: 0 0 82%; min-height: 260px; }
+
+  /* filter chips become one swipeable row */
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 0 16px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; }
+  .filters { grid-template-columns: 1fr 1fr !important; gap: 10px; padding: 12px; }
+  .filters .field.always { grid-column: 1 / -1; }
+  #filter-toggle { width: 100%; }
+
+  /* cards */
+  .player-card .top { padding: 14px 14px 0; gap: 12px; }
+  .avatar.lg { width: 60px; height: 60px; font-size: 1.4rem; }
+  .avatar.xl { width: 88px; height: 88px; font-size: 2rem; }
+  .player-card .tag-row { padding: 10px 14px 0; }
+  .player-card .stats { margin: 12px 14px 0; padding: 10px 0; }
+  .player-card .foot { padding: 12px 14px 14px; }
+  .t-card .banner { aspect-ratio: 21 / 9; }
+  .t-card .body { padding: 14px; gap: 10px; }
+
+  /* detail pages */
+  .banner-hero { height: 170px !important; }
+  .detail-grid { padding: 20px 0 110px; gap: 16px; }
+  .profile-head { gap: 14px; }
+  .profile-head h2 { font-size: 1.7rem !important; }
+  .sticky .hint, .hint.hide-mobile { display: none; }
+  .kv > div { padding: 12px; }
+  .big-rating { font-size: 2.6rem; }
+
+  /* sticky bottom call-to-action (Hire / Register) - safe-area aware for iOS Safari */
+  .mobile-cta {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background: rgba(11, 18, 32, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--border);
+  }
+  .mobile-cta .btn { flex: 1; max-width: 260px; }
+  .mobile-cta .price { font-size: 1.35rem; line-height: 1.1; }
+
+  /* leaderboard & podium */
+  .podium { gap: 10px; }
+  .podium .card { flex-direction: row; text-align: left; padding: 12px 14px; gap: 12px; flex-wrap: wrap; }
+  .podium .p1 { padding-block: 14px; }
+  .podium .card .stars { display: none; }
+  .table.lb { min-width: 0; font-size: 0.82rem; }
+  .table.lb th, .table.lb td { padding: 10px 8px; }
+  .table.lb th:nth-child(3), .table.lb td:nth-child(3),
+  .table.lb th:nth-child(4), .table.lb td:nth-child(4),
+  .table.lb th:nth-child(6), .table.lb td:nth-child(6) { display: none; }
+  .table.lb .stars { display: none; }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+
+  /* dashboard / admin shells */
+  .shell { padding: 12px 0 40px; gap: 14px; }
+  .side { position: sticky; top: var(--nav-h); z-index: 20; margin-inline: -16px; border-radius: 0; border-left: 0; border-right: 0; padding: 6px 12px; background: rgba(24, 36, 56, 0.97); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .side button { padding: 10px 14px; }
+  .panel-head { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+  .panel-head h2 { font-size: 1.45rem; }
+  .panel-head .btn, .panel-head > .row { width: 100%; }
+  .panel-head > .row .btn { flex: 1; }
+  .item-card { padding: 14px; }
+  .item-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .item-actions .btn { width: 100%; }
+  .item-actions .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .item-card .head { flex-direction: column; gap: 8px; }
+  .bar-row { grid-template-columns: 90px 1fr 30px; }
+  .table .actions { justify-content: flex-start; }
+
+  /* forms */
+  .form-grid.two .span-2, .form-grid .span-2 { grid-column: auto; }
+  .member-row { grid-template-columns: 1fr 1fr 44px; }
+  .auth-form { padding: 24px 16px 40px; align-items: flex-start; }
+  .auth { min-height: calc(100vh - var(--nav-h)); min-height: calc(100dvh - var(--nav-h)); }
+
+  /* dropdowns become full-width sheets under the nav */
+  .dropdown-panel { position: fixed; left: 12px; right: 12px; top: calc(var(--nav-h) + 8px); min-width: 0; width: auto; max-height: calc(100dvh - var(--nav-h) - 24px); overflow-y: auto; }
+  .notif-panel { width: auto; }
+  .notif-list { max-height: 55dvh; }
+
+  /* modals are bottom sheets with big, equal footer buttons */
+  .modal { border-radius: 18px 18px 0 0; }
+  .modal-head { padding: 14px 16px; }
+  .modal-body { padding: 16px; -webkit-overflow-scrolling: touch; }
+  .modal-foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .modal-foot .btn { flex: 1; }
+  .toasts { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  body.has-cta .toasts { bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+  /* footer */
+  .footer-grid { padding: 32px 0 20px; gap: 24px; }
+  .footer-bottom span:last-child { display: none; }
+  .state { padding: 32px 16px; }
+  .step { padding: 18px; }
+  .step .n { font-size: 2.2rem; }
+  .cta-band { padding: 28px 18px; }
+  .cta-band .row.wrap { width: 100%; flex-direction: column; }
+  .cta-band .row.wrap .btn { width: 100%; }
+}
+
+@media (max-width: 380px) {
+  #sport-cards { gap: 10px; }
+  .sport-card h3 { font-size: 1.3rem; }
+  .brand { font-size: 1.4rem; }
+  .nav-actions .btn-ghost { padding: 0 8px; }
+}
+
+@media (max-width: 639px) {
+  body.has-cta .footer { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}

@@ -1,6 +1,6 @@
 import { api, getUser } from '../lib/api.js';
 import { boot } from '../lib/layout.js';
-import { SPORT_IMG, avatar, emptyState, errorState, esc, fieldError, fmtDate, fmtMoney, icon, openModal, options, param, refreshIcons, setBusy, statusBadge, toast } from '../lib/ui.js';
+import { SPORT_IMG, avatar, emptyState, errorState, esc, fieldError, fmtDate, fmtMoney, icon, mobileCta, openModal, options, param, refreshIcons, setBusy, statusBadge, toast } from '../lib/ui.js';
 
 const body = document.getElementById('page-body');
 
@@ -195,7 +195,10 @@ async function openRegisterModal(t, user) {
 
     refreshIcons(body);
     const btn = document.getElementById('reg-btn');
-    if (btn) btn.addEventListener('click', () => openRegisterModal(t, user));
+    if (btn) {
+      btn.addEventListener('click', () => openRegisterModal(t, user));
+      mobileCta({ price: t.entryFee ? fmtMoney(t.entryFee) : 'Free', sub: `Entry fee · ${Math.max(0, t.slots - (t.acceptedCount || 0))} slots left`, label: 'Register now', iconName: 'clipboard-list', onClick: () => openRegisterModal(t, user) });
+    }
   } catch (err) {
     body.innerHTML = `<div class="container" style="padding:48px 20px">${errorState(err.message, false)}<div class="tc mt-2"><a class="btn btn-secondary" href="/tournaments.html">Back to tournaments</a></div></div>`;
     refreshIcons(body);

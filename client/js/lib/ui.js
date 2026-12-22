@@ -231,3 +231,15 @@ export const options = (list, selected, placeholder) =>
 export function onRetry(container, fn) {
   container.addEventListener('click', (e) => { if (e.target.closest('[data-retry]')) fn(); });
 }
+
+/** Sticky bottom action bar shown on phones only (CSS hides it on desktop). */
+export function mobileCta({ price, sub = '', label, iconName, onClick }) {
+  document.querySelector('.mobile-cta')?.remove();
+  const bar = document.createElement('div');
+  bar.className = 'mobile-cta';
+  bar.innerHTML = `<div><div class="xs muted">${esc(sub)}</div><div class="price">${esc(price)}</div></div><button class="btn btn-primary btn-lg">${iconName ? icon(iconName) : ''} ${esc(label)}</button>`;
+  bar.querySelector('button').addEventListener('click', onClick);
+  document.body.appendChild(bar);
+  document.body.classList.add('has-cta');
+  refreshIcons(bar);
+}

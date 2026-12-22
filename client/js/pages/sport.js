@@ -77,7 +77,7 @@ async function loadLeaderboard() {
       refreshIcons(el);
       return;
     }
-    el.innerHTML = `<div class="table-wrap"><table class="table">
+    el.innerHTML = `<div class="table-wrap"><table class="table lb">
       <thead><tr><th>Rank</th><th>Player</th><th>Sport</th><th>District</th><th>Rating</th><th>Hires</th><th style="text-align:right">Score</th></tr></thead>
       <tbody>${res.leaderboard.map((row) => `
         <tr>
