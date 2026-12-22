@@ -1,13 +1,17 @@
+import { DEFAULT_PROD_API_BASE } from './config.js';
+
 /**
  * Configurable backend base URL for split Vercel (frontend) + Render (backend) deploys.
- * Set `window.XTRIKE_API_BASE = 'https://your-service.onrender.com'` or
- * `<meta name="xtrike-api-base" content="https://your-service.onrender.com">`.
- * Defaults to '' (same-origin local development).
+ * Priority: window.XTRIKE_API_BASE -> <meta name="xtrike-api-base"> -> DEFAULT_PROD_API_BASE.
+ * On localhost / 127.0.0.1 defaults to '' (same-origin local development).
  */
 const metaBase = typeof document !== 'undefined'
   ? (document.querySelector('meta[name="xtrike-api-base"]')?.getAttribute('content') || '')
   : '';
-export const API_BASE = String((typeof window !== 'undefined' && window.XTRIKE_API_BASE) || metaBase || '')
+const isLocal = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
+export const API_BASE = String(
+  (typeof window !== 'undefined' && window.XTRIKE_API_BASE) || metaBase || (isLocal ? '' : DEFAULT_PROD_API_BASE)
+)
   .trim()
   .replace(/\/+$/, '');
 
@@ -40,9 +44,15 @@ async function request(method, path, { body, params, form } = {}) {
   } catch {
     throw new ApiError('Cannot reach the server. Check your connection and try again.', 0);
   }
+  const contentType = res.headers.get('content-type') || '';
   let data = null;
-  try { data = await res.json(); } catch { /* non-JSON */ }
+  if (contentType.includes('application/json')) {
+    try { data = await res.json(); } catch { data = null; }
+  }
   if (!res.ok) throw new ApiError((data && data.message) || `Request failed (${res.status})`, res.status, data && data.details);
+  if (data === null) {
+    throw new ApiError('Unexpected non-JSON response from API. Check API base URL configuration.', res.status);
+  }
   return data;
 }
 

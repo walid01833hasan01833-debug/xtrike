@@ -29,7 +29,8 @@ async function loadFeatured() {
   el.innerHTML = skeletons(4);
   try {
     const res = await api.get('/players/featured', { category: metaInfo.name, sport: activeSport, limit: 4 });
-    el.innerHTML = res.players.length ? res.players.map(playerCard).join('') : `<div style="grid-column:1/-1">${emptyState({ icon: 'users', title: 'No featured players yet' })}</div>`;
+    const list = Array.isArray(res?.players) ? res.players : [];
+    el.innerHTML = list.length ? list.map(playerCard).join('') : `<div style="grid-column:1/-1">${emptyState({ icon: 'users', title: 'No featured players yet' })}</div>`;
   } catch (e) { el.innerHTML = `<div style="grid-column:1/-1">${errorState(e.message, false)}</div>`; }
   refreshIcons(el);
 }
@@ -43,8 +44,9 @@ async function loadPlayers() {
       position: $('sp-pos').value, district: $('sp-dist').value,
       q: $('sp-q').value.trim(), sort: $('sp-sort').value, page, limit: 12,
     });
-    el.innerHTML = res.players.length
-      ? res.players.map(playerCard).join('')
+    const list = Array.isArray(res?.players) ? res.players : [];
+    el.innerHTML = list.length
+      ? list.map(playerCard).join('')
       : `<div style="grid-column:1/-1">${emptyState({ icon: 'users', title: 'No players found', text: 'Try clearing some filters or invite players to create a profile.' })}</div>`;
     pagination($('players-pager'), res, (p) => { page = p; loadPlayers(); });
   } catch (e) { el.innerHTML = `<div style="grid-column:1/-1">${errorState(e.message, false)}</div>`; }

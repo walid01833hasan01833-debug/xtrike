@@ -32,19 +32,32 @@ async function section(el, loader, render, empty) {
 }
 
 sportCards();
-section($('featured-players'), async () => (await api.get('/players/featured', { limit: 4 })).players, playerCard,
+section($('featured-players'), async () => {
+  const res = await api.get('/players/featured', { limit: 4 });
+  return Array.isArray(res?.players) ? res.players : [];
+}, playerCard,
   { icon: 'users', title: 'No featured players yet', text: 'Approved, verified players will appear here.' });
-section($('top-players'), async () => (await api.get('/players/top-rated', { limit: 4 })).players, playerCard,
+section($('top-players'), async () => {
+  const res = await api.get('/players/top-rated', { limit: 4 });
+  return Array.isArray(res?.players) ? res.players : [];
+}, playerCard,
   { icon: 'star', title: 'No ratings yet', text: 'Players appear here after their first completed, rated hire.' });
-section($('upcoming-tournaments'), async () => (await api.get('/tournaments', { phase: 'open', limit: 3 })).tournaments, tournamentCard,
+section($('upcoming-tournaments'), async () => {
+  const res = await api.get('/tournaments', { phase: 'open', limit: 3 });
+  return Array.isArray(res?.tournaments) ? res.tournaments : [];
+}, tournamentCard,
   { icon: 'trophy', title: 'No open tournaments right now', text: 'Check back soon, or host your own.', action: '<a class="btn btn-primary btn-sm" href="/tournament-new.html">Host a tournament</a>' });
-section($('recent-tournaments'), async () => (await api.get('/tournaments', { sort: 'newest', limit: 3 })).tournaments, tournamentCard,
+section($('recent-tournaments'), async () => {
+  const res = await api.get('/tournaments', { sort: 'newest', limit: 3 });
+  return Array.isArray(res?.tournaments) ? res.tournaments : [];
+}, tournamentCard,
   { icon: 'trophy', title: 'Nothing posted yet', text: 'New approved tournaments show up here.' });
 
 (async () => {
   try {
-    const { stats } = await api.get('/stats');
-    const items = [['users', stats.players, 'Approved players'], ['trophy', stats.tournaments, 'Tournaments'], ['handshake', stats.completedHires, 'Completed hires'], ['medal', stats.sports, 'Sports & games']];
+    const res = await api.get('/stats');
+    const stats = res?.stats || {};
+    const items = [['users', stats.players || 0, 'Approved players'], ['trophy', stats.tournaments || 0, 'Tournaments'], ['handshake', stats.completedHires || 0, 'Completed hires'], ['medal', stats.sports || 0, 'Sports & games']];
     $('platform-stats').innerHTML = items.map(([ic, n, l]) => `<div class="stat-card"><span class="ic">${icon(ic)}</span><div class="num">${Number(n).toLocaleString('en-IN')}</div><div class="lbl">${l}</div></div>`).join('');
   } catch (e) {
     $('platform-stats').innerHTML = `<div style="grid-column:1/-1">${errorState(e.message, false)}</div>`;

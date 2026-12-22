@@ -66,9 +66,11 @@ async function load() {
       minRating: state.minRating, sort: state.sort, verified: state.verified,
       page: state.page, limit: 12,
     });
-    $('result-count').textContent = `${res.total} player${res.total === 1 ? '' : 's'} found`;
-    grid.innerHTML = res.players.length
-      ? res.players.map(playerCard).join('')
+    const list = Array.isArray(res?.players) ? res.players : [];
+    const total = Number(res?.total ?? list.length);
+    $('result-count').textContent = `${total} player${total === 1 ? '' : 's'} found`;
+    grid.innerHTML = list.length
+      ? list.map(playerCard).join('')
       : `<div style="grid-column:1/-1">${emptyState({ icon: 'users', title: 'No players match these filters', text: 'Try widening your search or clearing filters.' })}</div>`;
     pagination($('pagination'), res, (p) => { state.page = p; load(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   } catch (e) {
