@@ -2,7 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
-const { jwtSecret, jwtExpiresIn, cookieSecure, cookieSameSite, googleClientId } = require('../config/env');
+const { isProd, jwtSecret, jwtExpiresIn, cookieSecure, cookieSameSite, googleClientId } = require('../config/env');
 const { COOKIE } = require('../middleware/auth');
 const { ApiError, asyncHandler } = require('../utils/helpers');
 const PlayerProfile = require('../models/PlayerProfile');
@@ -64,8 +64,9 @@ exports.googleAuth = asyncHandler(async (req, res) => {
       audience: googleClientId,
     });
     payload = ticket.getPayload();
-  } catch {
-    throw new ApiError(401, 'Invalid or expired Google sign-in token');
+  } catch (err) {
+    console.error('[googleAuth] verifyIdToken failed:', err.message);
+    throw new ApiError(401, isProd ? 'Invalid or expired Google sign-in token' : `Google verification failed: ${err.message}`);
   }
 
   if (!payload || !payload.email || !payload.email_verified) {
