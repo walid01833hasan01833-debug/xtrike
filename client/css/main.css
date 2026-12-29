@@ -386,12 +386,10 @@ input[type='date'], input[type='datetime-local'] { color-scheme: dark; }
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, rgba(0, 0, 0, 0.35) 92%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, rgba(0, 0, 0, 0.35) 92%, transparent 100%);
+  /* Bottom fade is baked into the WebP alpha channel so drop-shadow hugs only the silhouette (no box glow) */
   filter:
-    drop-shadow(0 0 1px rgba(245, 247, 250, 0.24))
-    drop-shadow(0 16px 24px rgba(0, 0, 0, 0.85))
-    drop-shadow(0 0 18px rgba(198, 243, 107, 0.12));
+    drop-shadow(0 16px 22px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 10px rgba(198, 243, 107, 0.1));
   transition: transform 0.38s var(--ease), filter 0.38s var(--ease);
 }
 
@@ -409,10 +407,10 @@ input[type='date'], input[type='datetime-local'] { color-scheme: dark; }
   top: 2px;
 }
 .sport-pop-esports .sport-pop-visual img {
-  max-width: 212px;
-  max-height: 196px;
+  max-width: 222px;
+  max-height: 178px;
   right: -4px;
-  top: 12px;
+  top: 20px;
 }
 .sport-pop-others .sport-pop-visual img {
   max-width: 222px;
@@ -421,19 +419,17 @@ input[type='date'], input[type='datetime-local'] { color-scheme: dark; }
   top: 8px;
 }
 
-/* Subtle hover lift */
+/* Silhouette-only hover lift & glow (zero box-shadow / zero rectangular glow) */
 .sport-card.sport-pop-card:hover .sport-inner {
   border-color: var(--accent-line);
-  box-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(198, 243, 107, 0.16);
   transform: translateY(-2px);
 }
 .sport-card.sport-pop-card:hover .go svg { transform: translateX(4px); }
 .sport-card.sport-pop-card:hover .sport-pop-visual img {
   transform: translateY(-7px) scale(1.03);
   filter:
-    drop-shadow(0 0 1px rgba(245, 247, 250, 0.34))
-    drop-shadow(0 24px 28px rgba(0, 0, 0, 0.88))
-    drop-shadow(0 0 22px rgba(198, 243, 107, 0.2));
+    drop-shadow(0 22px 26px rgba(0, 0, 0, 0.88))
+    drop-shadow(0 0 16px rgba(198, 243, 107, 0.24));
 }
 .sport-pop-esports:hover .sport-pop-visual img {
   transform: translateY(-8px) scale(1.04);
