@@ -1020,3 +1020,11 @@ img { height: auto; }
   overflow: hidden;
   border-radius: var(--r);
 }
+
+.input.input-locked,
+.input[readonly].input-locked {
+  background: var(--bg-2);
+  color: var(--muted);
+  border-style: dashed;
+  cursor: not-allowed;
+}

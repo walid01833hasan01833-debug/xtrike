@@ -4,6 +4,43 @@ import { boot } from '../lib/layout.js';
 import { formObject, options, param, setBusy, showFieldErrors, toast } from '../lib/ui.js';
 
 const isRegister = !!document.getElementById('register-form');
+const GOOGLE_SIGNUP_KEY = 'xtrike_google_signup';
+
+function applyGoogleProfileToRegister(profile) {
+  const form = document.getElementById('register-form');
+  if (!form || !profile) return;
+  const emailInput = form.querySelector('#email');
+  const nameInput = form.querySelector('#name');
+  if (emailInput) {
+    emailInput.value = profile.email || '';
+    emailInput.readOnly = true;
+    emailInput.classList.add('input-locked');
+    emailInput.setAttribute('aria-readonly', 'true');
+    const err = emailInput.closest('.field')?.querySelector('.field-error');
+    if (err) {
+      err.textContent = '';
+    }
+    if (!form.querySelector('#google-lock-note')) {
+      const note = document.createElement('div');
+      note.id = 'google-lock-note';
+      note.className = 'help';
+      note.textContent = 'Verified with Google — email cannot be changed.';
+      emailInput.closest('.field')?.appendChild(note);
+    }
+  }
+  if (nameInput && !nameInput.value.trim()) {
+    nameInput.value = profile.name || '';
+  }
+  form.dataset.googleToken = profile.googleToken || '';
+  document.querySelector('.auth-divider')?.classList.add('hide');
+  document.getElementById('google-btn-wrap')?.classList.add('hide');
+  const alertBox = document.getElementById('auth-alert');
+  if (alertBox) {
+    alertBox.className = 'alert info mt-2';
+    alertBox.textContent = `Google account verified (${profile.email}). Complete your details below to create your account.`;
+    alertBox.classList.remove('hide');
+  }
+}
 
 (async () => {
   await boot();
@@ -42,13 +79,19 @@ const isRegister = !!document.getElementById('register-form');
           hideAlert();
           try {
             const res = await api.post('/auth/google', { credential: response.credential });
-            clearUser();
-            if (res.isNewUser || !res.user?.district) {
-              toast(`Welcome, ${res.user.name}! Create your player profile.`);
-              location.href = '/dashboard.html#profiles';
-            } else {
+            if (res.exists) {
+              clearUser();
               toast(`Welcome back, ${res.user.name}`);
               location.href = nextUrl || (res.user.role === 'admin' ? '/admin.html' : '/dashboard.html');
+            } else if (res.googleProfile) {
+              sessionStorage.setItem(GOOGLE_SIGNUP_KEY, JSON.stringify(res.googleProfile));
+              if (isRegister) {
+                applyGoogleProfileToRegister(res.googleProfile);
+                toast('Google verified! Complete your details to finish signup.', 'info');
+              } else {
+                const target = nextUrl ? `/register.html?next=${encodeURIComponent(nextUrl)}` : '/register.html';
+                location.href = target;
+              }
             }
           } catch (err) {
             showAlert(err.message);
@@ -80,6 +123,12 @@ const isRegister = !!document.getElementById('register-form');
 
     const form = document.getElementById('register-form');
     const btn = document.getElementById('submit-btn');
+
+    try {
+      const savedGoogle = sessionStorage.getItem(GOOGLE_SIGNUP_KEY);
+      if (savedGoogle) applyGoogleProfileToRegister(JSON.parse(savedGoogle));
+    } catch { /* ignore */ }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       hideAlert();
@@ -92,15 +141,18 @@ const isRegister = !!document.getElementById('register-form');
       delete data.confirmPassword;
       if (!data.phone) delete data.phone;
       if (!data.district) delete data.district;
+      if (form.dataset.googleToken) data.googleToken = form.dataset.googleToken;
 
       setBusy(btn, true, 'Creating account…');
       try {
         await api.post('/auth/register', data);
+        sessionStorage.removeItem(GOOGLE_SIGNUP_KEY);
         clearUser();
         toast('Account created! Welcome to XTRIKE.');
         location.href = nextUrl || '/dashboard.html';
       } catch (err) {
         if (err.details) showFieldErrors(form, err.details);
+        alertBox.className = 'alert error mt-2';
         showAlert(err.message);
       } finally {
         setBusy(btn, false);

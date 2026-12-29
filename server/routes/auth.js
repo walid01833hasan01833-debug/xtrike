@@ -18,6 +18,7 @@ router.post('/register', authLimiter, validate({
   password: PASSWORD,
   phone: PHONE,
   district: { type: 'enum', enum: DISTRICTS, label: 'District' },
+  googleToken: { max: 4096, label: 'Google token' },
 }), c.register);
 
 router.post('/login', authLimiter, validate({

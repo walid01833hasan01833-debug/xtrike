@@ -34,6 +34,7 @@ async function renderOverview() {
         <div class="row wrap">
           <button class="btn btn-primary btn-sm" id="ov-new-prof">${icon('plus')} New Profile</button>
           <a class="btn btn-secondary btn-sm" href="/tournament-new.html">${icon('trophy')} Host Tournament</a>
+          <button class="btn btn-secondary btn-sm" data-go="settings">${icon('user-pen')} Edit Profile</button>
         </div>
       </div>
       <div class="grid grid-4">
