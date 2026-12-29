@@ -1,58 +1,79 @@
 import { api, clearUser, getMeta, getUser } from '../lib/api.js';
 import { GOOGLE_CLIENT_ID } from '../lib/config.js';
 import { boot } from '../lib/layout.js';
-import { formObject, options, param, setBusy, showFieldErrors, toast } from '../lib/ui.js';
+import { avatar, esc, fieldError, formObject, icon, openModal, options, param, refreshIcons, setBusy, showFieldErrors, toast } from '../lib/ui.js';
 
 const isRegister = !!document.getElementById('register-form');
-const GOOGLE_SIGNUP_KEY = 'xtrike_google_signup';
 
-function applyGoogleProfileToRegister(profile) {
-  const form = document.getElementById('register-form');
-  if (!form || !profile) return;
-  const emailInput = form.querySelector('#email');
-  const nameInput = form.querySelector('#name');
-  if (emailInput) {
-    emailInput.value = profile.email || '';
-    emailInput.readOnly = true;
-    emailInput.classList.add('input-locked');
-    emailInput.setAttribute('aria-readonly', 'true');
-    const err = emailInput.closest('.field')?.querySelector('.field-error');
-    if (err) {
-      err.textContent = '';
+function showTransitionLoader(title = 'Signing you in…', subtitle = 'Preparing your XTRIKE dashboard') {
+  document.querySelector('.page-transition')?.remove();
+  const el = document.createElement('div');
+  el.className = 'page-transition';
+  el.innerHTML = `<div class="spinner-xl" aria-hidden="true"></div><h3 style="font-size:1.25rem">${esc(title)}</h3><p class="small muted">${esc(subtitle)}</p>`;
+  document.body.appendChild(el);
+}
+
+function openGooglePasswordModal(profile, googleToken, nextUrl) {
+  const html = `
+    <div class="stack">
+      <div class="google-summary">
+        ${avatar(profile.name || profile.email, profile.avatar, 'sm')}
+        <div class="grow" style="min-width:0">
+          <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(profile.name || 'Google User')}</div>
+          <div class="xs muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(profile.email)}</div>
+        </div>
+        <span class="badge accent check-pill">${icon('badge-check')} Verified</span>
+      </div>
+      <p class="small muted">Set a password for your XTRIKE account so you can log in with email or Gmail anytime.</p>
+      <form id="gp-form" class="stack" novalidate>
+        <div class="field">
+          <label for="gp-pass">Password <span class="req">*</span></label>
+          <input class="input" id="gp-pass" name="password" type="password" autocomplete="new-password" placeholder="Minimum 6 characters or digits" required minlength="6">
+          ${fieldError()}
+        </div>
+        <div class="field">
+          <label for="gp-confirm">Confirm password <span class="req">*</span></label>
+          <input class="input" id="gp-confirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Repeat password" required minlength="6">
+          ${fieldError()}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="gp-submit">Complete signup ${icon('arrow-right')}</button>
+      </form>
+    </div>`;
+
+  const m = openModal({ title: 'Set your password', body: html });
+  const form = m.el.querySelector('#gp-form');
+  const btn = m.el.querySelector('#gp-submit');
+  refreshIcons(m.el);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showFieldErrors(form, {});
+    const d = formObject(form);
+    const errs = {};
+    if (!d.password || d.password.length < 6) errs.password = 'Password must be at least 6 characters';
+    if (d.password !== d.confirmPassword) errs.confirmPassword = 'Passwords do not match';
+    if (Object.keys(errs).length) {
+      showFieldErrors(form, errs);
+      return;
     }
-    if (!form.querySelector('#google-lock-note')) {
-      const note = document.createElement('div');
-      note.id = 'google-lock-note';
-      note.className = 'help';
-      note.textContent = 'Verified with Google — email cannot be changed.';
-      emailInput.closest('.field')?.appendChild(note);
+
+    setBusy(btn, true, 'Creating account…');
+    try {
+      const res = await api.post('/auth/google/complete', {
+        googleToken,
+        password: d.password,
+      });
+      clearUser();
+      m.close();
+      showTransitionLoader('Creating your XTRIKE account…', 'Taking you to your dashboard');
+      const dest = nextUrl || (res.user?.role === 'admin' ? '/admin.html' : '/dashboard.html');
+      window.location.assign(dest);
+    } catch (err) {
+      if (err.details) showFieldErrors(form, err.details);
+      toast(err.message || 'Could not complete signup', 'error');
+      setBusy(btn, false);
     }
-  }
-  if (nameInput && !nameInput.value.trim()) {
-    nameInput.value = profile.name || '';
-  }
-  const phoneInput = form.querySelector('#phone');
-  const distInput = form.querySelector('#district');
-  if (phoneInput) {
-    phoneInput.required = true;
-    const lbl = phoneInput.closest('.field')?.querySelector('label');
-    if (lbl && !lbl.querySelector('.req')) lbl.innerHTML = 'Phone number <span class="req">*</span>';
-  }
-  if (distInput) {
-    distInput.required = true;
-    const lbl = distInput.closest('.field')?.querySelector('label');
-    if (lbl && !lbl.querySelector('.req')) lbl.innerHTML = 'District <span class="req">*</span>';
-  }
-  form.dataset.googleToken = profile.googleToken || '';
-  document.querySelector('.auth-divider')?.classList.add('hide');
-  document.getElementById('google-caption')?.classList.add('hide');
-  document.getElementById('google-btn-wrap')?.classList.add('hide');
-  const alertBox = document.getElementById('auth-alert');
-  if (alertBox) {
-    alertBox.className = 'alert info mt-2';
-    alertBox.textContent = `Google account verified (${profile.email}). Complete your details below to create your account.`;
-    alertBox.classList.remove('hide');
-  }
+  });
 }
 
 (async () => {
@@ -73,13 +94,13 @@ function applyGoogleProfileToRegister(profile) {
   };
   const hideAlert = () => alertBox.classList.add('hide');
 
-  // Wire "Continue with Google" (Google Identity Services)
+  // Wire "Continue with Gmail" (Google Identity Services) on BOTH login.html and register.html
   const gWrap = document.getElementById('google-btn-wrap');
   const gClientId = window.XTRIKE_GOOGLE_CLIENT_ID
     || document.querySelector('meta[name="xtrike-google-client-id"]')?.getAttribute('content')
     || GOOGLE_CLIENT_ID;
 
-  if (isRegister && gWrap && gClientId) {
+  if (gWrap && gClientId) {
     const initGoogle = (tries = 0) => {
       if (!window.google?.accounts?.id) {
         if (tries < 40) setTimeout(() => initGoogle(tries + 1), 150);
@@ -96,16 +117,23 @@ function applyGoogleProfileToRegister(profile) {
           if (card && !loader) {
             loader = document.createElement('div');
             loader.className = 'auth-loading';
-            loader.innerHTML = '<div class="spinner-lg" aria-hidden="true"></div><div style="font-weight:600">Signing in with Google…</div><div class="xs muted">Taking you to your dashboard</div>';
+            loader.innerHTML = '<div class="spinner-lg" aria-hidden="true"></div><div style="font-weight:600">Verifying with Google…</div><div class="xs muted">Please wait a moment</div>';
             card.appendChild(loader);
           }
 
           try {
             const res = await api.post('/auth/google', { credential: response.credential });
-            if (res && res.user) {
+            if (res.exists && res.user) {
               clearUser();
+              showTransitionLoader(`Welcome back, ${res.user.name}`, 'Taking you to your dashboard');
               const dest = nextUrl || (res.user.role === 'admin' ? '/admin.html' : '/dashboard.html');
               window.location.assign(dest);
+              return;
+            }
+            if (res.exists === false && res.googleProfile && res.googleToken) {
+              loader?.remove();
+              gWrap.classList.remove('loading');
+              openGooglePasswordModal(res.googleProfile, res.googleToken, nextUrl);
               return;
             }
             throw new Error('Could not complete Google sign-in. Please try again.');
@@ -143,11 +171,6 @@ function applyGoogleProfileToRegister(profile) {
     const form = document.getElementById('register-form');
     const btn = document.getElementById('submit-btn');
 
-    try {
-      const savedGoogle = sessionStorage.getItem(GOOGLE_SIGNUP_KEY);
-      if (savedGoogle) applyGoogleProfileToRegister(JSON.parse(savedGoogle));
-    } catch { /* ignore */ }
-
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       hideAlert();
@@ -165,15 +188,13 @@ function applyGoogleProfileToRegister(profile) {
         return;
       }
       delete data.confirmPassword;
-      if (form.dataset.googleToken) data.googleToken = form.dataset.googleToken;
 
       setBusy(btn, true, 'Creating account…');
       try {
         await api.post('/auth/register', data);
-        sessionStorage.removeItem(GOOGLE_SIGNUP_KEY);
         clearUser();
-        toast('Account created! Welcome to XTRIKE.');
-        location.href = nextUrl || '/dashboard.html';
+        showTransitionLoader('Account created!', 'Taking you to your dashboard');
+        window.location.assign(nextUrl || '/dashboard.html');
       } catch (err) {
         if (err.details) showFieldErrors(form, err.details);
         alertBox.className = 'alert error mt-2';
@@ -194,8 +215,8 @@ function applyGoogleProfileToRegister(profile) {
       try {
         const res = await api.post('/auth/login', data);
         clearUser();
-        toast(`Welcome back, ${res.user.name}`);
-        location.href = nextUrl || (res.user.role === 'admin' ? '/admin.html' : '/dashboard.html');
+        showTransitionLoader(`Welcome back, ${res.user.name}`, 'Taking you to your dashboard');
+        window.location.assign(nextUrl || (res.user.role === 'admin' ? '/admin.html' : '/dashboard.html'));
       } catch (err) {
         if (err.details) showFieldErrors(form, err.details);
         showAlert(err.message);

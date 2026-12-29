@@ -110,8 +110,7 @@ exports.googleAuth = asyncHandler(async (req, res) => {
   const name = String(payload.name || email.split('@')[0]).trim().slice(0, 80);
   const picture = payload.picture ? String(payload.picture) : undefined;
 
-  let user = await User.findOne({ $or: [{ email }, { googleId: payload.sub }] });
-  let isNewUser = false;
+  const user = await User.findOne({ $or: [{ email }, { googleId: payload.sub }] });
   if (user) {
     if (user.status !== 'active') {
       throw new ApiError(403, `Your account is ${user.status}${user.statusReason ? `: ${user.statusReason}` : ''}`);
@@ -121,20 +120,56 @@ exports.googleAuth = asyncHandler(async (req, res) => {
     if (!user.emailVerified) { user.emailVerified = true; dirty = true; }
     if (!user.avatar && picture) { user.avatar = picture; dirty = true; }
     if (dirty) await user.save();
-  } else {
-    isNewUser = true;
-    user = await User.create({
-      name,
-      email,
-      googleId: payload.sub,
-      emailVerified: true,
-      avatar: picture,
-      role: 'member',
-    });
+
+    const token = issue(res, user);
+    return res.json({ success: true, exists: true, user, token });
   }
 
+  // New user: do NOT create in MongoDB yet and do NOT set any auth cookie
+  const googleToken = jwt.sign(
+    { purpose: 'google_signup', sub: payload.sub, email, name, avatar: picture || '' },
+    jwtSecret,
+    { expiresIn: '15m' }
+  );
+
+  return res.json({
+    success: true,
+    exists: false,
+    googleProfile: { email, name, avatar: picture || '' },
+    googleToken,
+  });
+});
+
+exports.googleComplete = asyncHandler(async (req, res) => {
+  const { googleToken, password } = req.valid;
+  let g;
+  try {
+    g = jwt.verify(googleToken, jwtSecret);
+  } catch {
+    throw new ApiError(401, 'Google verification expired. Please continue with Gmail again.');
+  }
+  if (!g || g.purpose !== 'google_signup' || !g.email) {
+    throw new ApiError(401, 'Invalid Google verification token');
+  }
+
+  const email = String(g.email).toLowerCase().trim();
+  if (await User.exists({ email })) {
+    throw new ApiError(409, 'An account with this email already exists. Please log in.');
+  }
+
+  const hash = await bcrypt.hash(password, 12);
+  const user = await User.create({
+    name: String(g.name || email.split('@')[0]).trim().slice(0, 80),
+    email,
+    password: hash,
+    googleId: g.sub,
+    emailVerified: true,
+    avatar: g.avatar || undefined,
+    role: 'member',
+  });
+
   const token = issue(res, user);
-  return res.json({ success: true, exists: true, isNewUser, user, token });
+  return res.status(201).json({ success: true, user, token });
 });
 
 exports.logout = (req, res) => {
