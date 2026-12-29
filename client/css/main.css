@@ -495,7 +495,7 @@ input[type='date'], input[type='datetime-local'] { color-scheme: dark; }
 @media (min-width: 1000px) { .filters { grid-template-columns: repeat(4, 1fr); } }
 .filter-toggle { display: inline-flex; }
 @media (min-width: 640px) { .filter-toggle { display: none; } }
-@media (max-width: 639px) { .filters.collapsed .field:not(.always) { display: none; } }
+@media (max-width: 640px) { .filters.collapsed .field:not(.always) { display: none; } }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { height: 34px; padding: 0 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; font-weight: 500; display: inline-flex; align-items: center; transition: 0.15s; }
@@ -658,7 +658,7 @@ input[type='date'], input[type='datetime-local'] { -webkit-appearance: none; app
   .nav-menu a:last-of-type { border-bottom: 0; }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 640px) {
   :root { --nav-h: 58px; }
   body { font-size: 15px; }
   .container { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
@@ -695,17 +695,17 @@ input[type='date'], input[type='datetime-local'] { -webkit-appearance: none; app
   /* ultra-clean minimal mobile hero (desktop untouched) */
   .hero-bg { background-position: 68% center; }
   .hero::before { background: linear-gradient(0deg, var(--bg) 0%, rgba(11, 18, 32, 0.9) 48%, rgba(11, 18, 32, 0.62) 100%); }
-  .hero-inner { padding: 24px 0 18px; gap: 10px; }
+  .hero-inner { padding: 20px 0 14px; gap: 8px; }
   .hero .eyebrow { font-size: 0.68rem; letter-spacing: 0.12em; }
-  .hero h1 { font-size: clamp(2rem, 8.8vw, 2.7rem); line-height: 1.04; margin-top: 6px; }
-  .hero .lead { display: none; }
-  .hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
-  .hero-cta .btn { width: 100%; height: 40px; min-height: 40px; padding: 9px 12px; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hero-tags { display: none; }
+  .hero h1 { font-size: clamp(1.95rem, 8.6vw, 2.65rem); line-height: 1.03; margin-top: 4px; }
+  .hero .lead, .hero-subtitle { display: none !important; }
+  .hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .hero-cta .btn { width: 100%; height: 38px; min-height: 38px; padding: 8px 10px; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero-tags { display: none !important; }
 
   /* pull Choose Your Game cleanly above/near the fold on mobile */
-  #sports { padding-top: 18px; padding-bottom: 28px; overflow: visible; }
-  #sports .section-head { margin-bottom: 10px; }
+  #sports { padding-top: 14px; padding-bottom: 28px; overflow: visible; }
+  #sports .section-head { margin-bottom: 8px; }
 
   /* grids: 2-up for compact tiles, 1-up for text-heavy ones */
   .grid { gap: 12px; }
@@ -841,6 +841,6 @@ input[type='date'], input[type='datetime-local'] { -webkit-appearance: none; app
   .nav-actions .btn-ghost { padding: 0 8px; }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 640px) {
   body.has-cta .footer { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
