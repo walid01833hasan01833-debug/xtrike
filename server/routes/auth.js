@@ -16,8 +16,8 @@ router.post('/register', authLimiter, validate({
   name: { required: true, min: 2, max: 80, label: 'Name' },
   email: { type: 'email', required: true },
   password: PASSWORD,
-  phone: PHONE,
-  district: { type: 'enum', enum: DISTRICTS, label: 'District' },
+  phone: { ...PHONE, required: true },
+  district: { type: 'enum', enum: DISTRICTS, required: true, label: 'District' },
   googleToken: { max: 4096, label: 'Google token' },
 }), c.register);
 

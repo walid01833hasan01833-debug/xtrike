@@ -142,12 +142,11 @@ function applyGoogleProfileToRegister(profile) {
 
   if (isRegister) {
     const distSelect = document.getElementById('district');
-    const hasPendingGoogle = !!sessionStorage.getItem(GOOGLE_SIGNUP_KEY);
     try {
       const { districts } = await getMeta();
-      distSelect.innerHTML = options(districts, hasPendingGoogle ? '' : 'Dhaka', 'Select district');
+      distSelect.innerHTML = options(districts, 'Dhaka', 'Select district');
     } catch {
-      distSelect.innerHTML = '<option value="">Select district</option>';
+      distSelect.innerHTML = '<option value="Dhaka" selected>Dhaka</option>';
     }
 
     const form = document.getElementById('register-form');
@@ -163,22 +162,18 @@ function applyGoogleProfileToRegister(profile) {
       hideAlert();
       showFieldErrors(form, {});
       const data = formObject(form);
-      if (form.dataset.googleToken) {
-        const errs = {};
-        if (!data.phone || !data.phone.trim()) errs.phone = 'Phone number is required';
-        if (!data.district || !data.district.trim()) errs.district = 'District is required';
-        if (Object.keys(errs).length) {
-          showFieldErrors(form, errs);
-          return;
-        }
-      }
-      if (data.password !== data.confirmPassword) {
-        showFieldErrors(form, { confirmPassword: 'Passwords do not match' });
+      const errs = {};
+      if (!data.name || data.name.trim().length < 2) errs.name = 'Name must be at least 2 characters';
+      if (!data.email || !data.email.trim()) errs.email = 'Email is required';
+      if (!data.phone || !data.phone.trim()) errs.phone = 'Phone number is required';
+      if (!data.district || !data.district.trim()) errs.district = 'District is required';
+      if (!data.password || data.password.length < 8) errs.password = 'Password must be at least 8 characters';
+      if (data.password !== data.confirmPassword) errs.confirmPassword = 'Passwords do not match';
+      if (Object.keys(errs).length) {
+        showFieldErrors(form, errs);
         return;
       }
       delete data.confirmPassword;
-      if (!data.phone) delete data.phone;
-      if (!data.district) delete data.district;
       if (form.dataset.googleToken) data.googleToken = form.dataset.googleToken;
 
       setBusy(btn, true, 'Creating account…');
