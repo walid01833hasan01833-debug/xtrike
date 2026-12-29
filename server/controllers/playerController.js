@@ -132,6 +132,9 @@ async function buildFields(req, sport) {
 }
 
 exports.create = asyncHandler(async (req, res) => {
+  if (!req.user.phone || !req.user.district) {
+    throw new ApiError(422, 'Please add your phone number and district in Edit Profile before creating a player profile');
+  }
   const sport = await Sport.findById(req.valid.sport);
   if (!sport || !sport.active) throw new ApiError(404, 'Sport not found');
   if (await PlayerProfile.exists({ user: req.user._id, sport: sport._id })) {

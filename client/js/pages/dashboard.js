@@ -30,13 +30,14 @@ async function renderOverview() {
     ]);
     panel.innerHTML = `
       <div class="panel-head">
-        <div><h2>Welcome, ${esc(user.name)}</h2><p class="muted small">${esc(user.email)} · ${esc(user.district || 'Bangladesh')}</p></div>
+        <div><h2>Welcome, ${esc(user.name)}</h2><p class="muted small">${esc(user.email)} · ${esc(user.district || 'District not set')}</p></div>
         <div class="row wrap">
           <button class="btn btn-primary btn-sm" id="ov-new-prof">${icon('plus')} New Profile</button>
           <a class="btn btn-secondary btn-sm" href="/tournament-new.html">${icon('trophy')} Host Tournament</a>
           <button class="btn btn-secondary btn-sm" data-go="settings">${icon('user-pen')} Edit Profile</button>
         </div>
       </div>
+      ${(!user.phone || !user.district) ? `<div class="alert warn">${icon('alert-circle')}<div class="grow">Please add your <strong>phone number</strong> and <strong>district</strong> before creating a player profile or hosting a tournament.</div><button class="btn btn-primary btn-sm" id="ov-complete-acc">Complete now</button></div>` : ''}
       <div class="grid grid-4">
         <button class="stat-card" data-go="profiles"><span class="ic">${icon('id-card')}</span><div class="num">${pr.players.length}</div><div class="lbl">Player profiles</div></button>
         <button class="stat-card" data-go="hires"><span class="ic">${icon('send')}</span><div class="num">${sh.hires.length}</div><div class="lbl">Sent hire requests</div></button>
@@ -56,9 +57,56 @@ async function renderOverview() {
         </div>
       </div>`;
     refreshIcons(panel);
-    panel.querySelector('#ov-new-prof').addEventListener('click', () => openProfileModal());
+    panel.querySelector('#ov-new-prof').addEventListener('click', () => ensureAccountDetails(() => openProfileModal()));
+    panel.querySelector('#ov-complete-acc')?.addEventListener('click', () => ensureAccountDetails(() => renderOverview()));
     panel.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => activateTab(b.dataset.go)));
   } catch (e) { panel.innerHTML = errorState(e.message, false); refreshIcons(panel); }
+}
+
+/** Ensures phone & district are filled before creating a PlayerProfile. */
+function ensureAccountDetails(onDone) {
+  if (user.phone && user.district) { onDone(); return; }
+  const html = `
+    <form id="req-acc-form" class="stack" novalidate>
+      <p class="muted small">Add your contact number and district first so hirers and organizers can reach you.</p>
+      <div class="field">
+        <label for="ra-phone">Phone number <span class="req">*</span></label>
+        <input class="input" id="ra-phone" name="phone" type="tel" value="${esc(user.phone || '')}" placeholder="017XXXXXXXX" required>
+        ${fieldError()}
+      </div>
+      <div class="field">
+        <label for="ra-dist">District <span class="req">*</span></label>
+        <select class="select" id="ra-dist" name="district" required>${options(meta.districts, user.district || '', 'Select district')}</select>
+        ${fieldError()}
+      </div>
+    </form>`;
+  const m = openModal({
+    title: 'Complete your contact details',
+    body: html,
+    footer: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="ra-save">Save &amp; continue</button>`,
+  });
+  const form = m.el.querySelector('#req-acc-form');
+  const btn = m.el.querySelector('#ra-save');
+  btn.addEventListener('click', async () => {
+    showFieldErrors(form, {});
+    const d = formObject(form);
+    const errs = {};
+    if (!d.phone || !d.phone.trim()) errs.phone = 'Phone number is required';
+    if (!d.district || !d.district.trim()) errs.district = 'District is required';
+    if (Object.keys(errs).length) { showFieldErrors(form, errs); return; }
+    setBusy(btn, true, 'Saving…');
+    try {
+      const res = await api.patch('/auth/me', d);
+      user = res.user;
+      clearUser();
+      toast('Profile details saved');
+      m.close();
+      onDone();
+    } catch (err) {
+      if (err.details) showFieldErrors(form, err.details);
+      toast(err.message, 'error');
+    } finally { setBusy(btn, false); }
+  });
 }
 
 /* -------------------------------- profiles -------------------------------- */
@@ -169,7 +217,7 @@ function openProfileModal(existing = null) {
 
 async function renderProfiles() {
   panel.innerHTML = `<div class="panel-head"><h2>My Player Profiles</h2><button class="btn btn-primary btn-sm" id="add-prof">${icon('plus')} Create profile</button></div><div class="grid grid-2"><div class="skeleton"></div><div class="skeleton"></div></div>`;
-  panel.querySelector('#add-prof').addEventListener('click', () => openProfileModal());
+  panel.querySelector('#add-prof').addEventListener('click', () => ensureAccountDetails(() => openProfileModal()));
   try {
     const { players } = await api.get('/players/mine');
     const grid = players.length ? `<div class="grid grid-2">${players.map((p) => `
@@ -195,8 +243,8 @@ async function renderProfiles() {
       : emptyState({ icon: 'id-card', title: 'No player profiles yet', text: 'Create a profile for each sport you play to get discovered and hired.', action: '<button class="btn btn-primary btn-sm" id="add-prof-2">Create profile</button>' });
     panel.innerHTML = `<div class="panel-head"><h2>My Player Profiles</h2><button class="btn btn-primary btn-sm" id="add-prof">${icon('plus')} Create profile</button></div>${grid}`;
     refreshIcons(panel);
-    panel.querySelector('#add-prof').addEventListener('click', () => openProfileModal());
-    const b2 = panel.querySelector('#add-prof-2'); if (b2) b2.addEventListener('click', () => openProfileModal());
+    panel.querySelector('#add-prof').addEventListener('click', () => ensureAccountDetails(() => openProfileModal()));
+    const b2 = panel.querySelector('#add-prof-2'); if (b2) b2.addEventListener('click', () => ensureAccountDetails(() => openProfileModal()));
     panel.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openProfileModal(players.find((x) => x._id === b.dataset.edit))));
     panel.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
       const ok = await confirmDialog({ title: 'Delete profile?', message: 'This cannot be undone.', confirmText: 'Delete', danger: true });

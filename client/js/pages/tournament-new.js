@@ -1,13 +1,61 @@
-import { api, getMeta, getSports } from '../lib/api.js';
+import { api, clearUser, getMeta, getSports } from '../lib/api.js';
 import { boot } from '../lib/layout.js';
-import { options, param, setBusy, showFieldErrors, toInputDate, toast } from '../lib/ui.js';
+import { fieldError, formObject, openModal, options, param, setBusy, showFieldErrors, toInputDate, toast } from '../lib/ui.js';
 
 const $ = (id) => document.getElementById(id);
 
 (async () => {
-  await boot({ active: 'tournaments', auth: 'member' });
+  let user = await boot({ active: 'tournaments', auth: 'member' });
   const editId = param('edit');
   const [meta, sports] = await Promise.all([getMeta(), getSports()]);
+
+  const ensureHostDetails = () => new Promise((resolve) => {
+    if (user.phone && user.district) { resolve(true); return; }
+    const html = `
+      <form id="host-acc-form" class="stack" novalidate>
+        <p class="muted small">Add your phone number and district before hosting a tournament.</p>
+        <div class="field">
+          <label for="ha-phone">Phone number <span class="req">*</span></label>
+          <input class="input" id="ha-phone" name="phone" type="tel" value="${user.phone || ''}" placeholder="017XXXXXXXX" required>
+          ${fieldError()}
+        </div>
+        <div class="field">
+          <label for="ha-dist">District <span class="req">*</span></label>
+          <select class="select" id="ha-dist" name="district" required>${options(meta.districts, user.district || '', 'Select district')}</select>
+          ${fieldError()}
+        </div>
+      </form>`;
+    let done = false;
+    const m = openModal({
+      title: 'Complete your contact details',
+      body: html,
+      footer: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="ha-save">Save &amp; continue</button>`,
+      onClose: () => { if (!done) resolve(false); },
+    });
+    const f = m.el.querySelector('#host-acc-form');
+    const b = m.el.querySelector('#ha-save');
+    b.addEventListener('click', async () => {
+      showFieldErrors(f, {});
+      const d = formObject(f);
+      const errs = {};
+      if (!d.phone || !d.phone.trim()) errs.phone = 'Phone number is required';
+      if (!d.district || !d.district.trim()) errs.district = 'District is required';
+      if (Object.keys(errs).length) { showFieldErrors(f, errs); return; }
+      setBusy(b, true, 'Saving…');
+      try {
+        const res = await api.patch('/auth/me', d);
+        user = res.user;
+        clearUser();
+        toast('Profile details saved');
+        done = true;
+        m.close();
+        resolve(true);
+      } catch (err) {
+        if (err.details) showFieldErrors(f, err.details);
+        toast(err.message, 'error');
+      } finally { setBusy(b, false); }
+    });
+  });
 
   $('sport').innerHTML = options(sports.map((s) => ({ value: s._id, label: `${s.name} (${s.category})` })), '', 'Select sport');
   $('format').innerHTML = options(meta.formats, 'Knockout');
@@ -55,6 +103,7 @@ const $ = (id) => document.getElementById(id);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     showFieldErrors(form, {});
+    if (!(await ensureHostDetails())) return;
     const fd = new FormData(form);
     if (editId) fd.delete('sport');
     setBusy(btn, true, 'Submitting…');

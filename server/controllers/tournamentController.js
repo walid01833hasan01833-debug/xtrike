@@ -120,6 +120,9 @@ function checkDates(v) {
 }
 
 exports.create = asyncHandler(async (req, res) => {
+  if (!req.user.phone || !req.user.district) {
+    throw new ApiError(422, 'Please add your phone number and district in Edit Profile before hosting a tournament');
+  }
   const v = req.valid;
   const sport = await Sport.findById(v.sport);
   if (!sport || !sport.active) throw new ApiError(404, 'Sport not found');

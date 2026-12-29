@@ -1033,3 +1033,30 @@ img { height: auto; }
   border-style: dashed;
   cursor: not-allowed;
 }
+
+/* Smooth loading overlay on auth card during Google sign-in */
+.auth-card { position: relative; }
+.auth-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  background: rgba(11, 18, 32, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 24px;
+}
+.auth-loading .spinner-lg {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
