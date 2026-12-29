@@ -144,9 +144,9 @@ function applyGoogleProfileToRegister(profile) {
     const distSelect = document.getElementById('district');
     try {
       const { districts } = await getMeta();
-      distSelect.innerHTML = options(districts, 'Dhaka', 'Select district');
+      distSelect.innerHTML = options(districts, '', 'Select district');
     } catch {
-      distSelect.innerHTML = '<option value="Dhaka" selected>Dhaka</option>';
+      distSelect.innerHTML = '<option value="">Select district</option>';
     }
 
     const form = document.getElementById('register-form');

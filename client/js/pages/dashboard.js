@@ -79,7 +79,7 @@ function openProfileModal(existing = null) {
         </div>
         <div class="field">
           <label for="pf-dist">District <span class="req">*</span></label>
-          <select class="select" id="pf-dist" name="district">${options(meta.districts, existing ? existing.district : (user.district || 'Dhaka'))}</select>
+          <select class="select" id="pf-dist" name="district" required>${options(meta.districts, existing ? existing.district : (user.district || ''), 'Select district')}</select>
           ${fieldError()}
         </div>
         <div class="field">
