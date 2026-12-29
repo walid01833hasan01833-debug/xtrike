@@ -632,6 +632,8 @@ button.stat-card:hover { border-color: var(--accent-line); transform: translateY
 .fade-in { animation: fade 0.4s var(--ease); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 
+.show-mobile { display: none; }
+
 /* ==========================================================================
    MOBILE / TOUCH OPTIMISATION (iOS Safari + Android Chrome)
    Appended last so it overrides the desktop-first component rules above.
@@ -692,20 +694,46 @@ input[type='date'], input[type='datetime-local'] { -webkit-appearance: none; app
   .card-pad { padding: 16px; }
   .crumbs { font-size: 0.75rem; margin-bottom: 8px; }
 
-  /* ultra-clean minimal mobile hero (desktop untouched) */
-  .hero-bg { background-position: 68% center; }
-  .hero::before { background: linear-gradient(0deg, var(--bg) 0%, rgba(11, 18, 32, 0.9) 48%, rgba(11, 18, 32, 0.62) 100%); }
-  .hero-inner { padding: 20px 0 14px; gap: 8px; }
-  .hero .eyebrow { font-size: 0.68rem; letter-spacing: 0.12em; }
-  .hero h1 { font-size: clamp(1.95rem, 8.6vw, 2.65rem); line-height: 1.03; margin-top: 4px; }
-  .hero .lead, .hero-subtitle { display: none !important; }
-  .hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .hero-cta .btn { width: 100%; height: 38px; min-height: 38px; padding: 8px 10px; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hero-tags { display: none !important; }
+  /* senior UI/UX editorial minimal mobile hero (<= 640px; desktop untouched) */
+  .hide-mobile { display: none !important; }
+  .show-mobile { display: inline !important; }
+  section.hero { border-bottom-color: rgba(40, 54, 75, 0.7); }
+  section.hero .hero-bg { background-position: 72% 24%; background-size: cover; }
+  section.hero::before {
+    background:
+      linear-gradient(180deg, rgba(11, 18, 32, 0.56) 0%, rgba(11, 18, 32, 0.78) 54%, #0B1220 100%),
+      linear-gradient(90deg, rgba(11, 18, 32, 0.9) 0%, rgba(11, 18, 32, 0.58) 56%, rgba(11, 18, 32, 0.25) 100%);
+  }
+  section.hero .hero-inner { padding: 26px 0 18px; gap: 0; }
+  section.hero .eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; line-height: 1.2; color: var(--accent); display: inline-block; }
+  section.hero h1 { font-size: clamp(1.9rem, 8.2vw, 2.5rem); line-height: 1.02; letter-spacing: -0.02em; margin-top: 8px; }
+  section.hero h1 .accent { margin-top: 1px; }
+  section.hero p.lead,
+  section.hero .hero-subtitle,
+  section.hero .hero-tags { display: none !important; }
+  section.hero .hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  section.hero .hero-cta .btn {
+    width: 100%;
+    height: 41px;
+    min-height: 41px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+  section.hero .hero-cta .btn-primary svg.lucide { width: 15px; height: 15px; }
+  section.hero .hero-cta .btn-secondary {
+    background: rgba(24, 36, 56, 0.72);
+    border: 1px solid rgba(154, 168, 187, 0.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
 
-  /* pull Choose Your Game cleanly above/near the fold on mobile */
-  #sports { padding-top: 14px; padding-bottom: 28px; overflow: visible; }
-  #sports .section-head { margin-bottom: 8px; }
+  /* pull Choose Your Game cleanly onto the first screen */
+  #sports { padding-top: 16px; padding-bottom: 28px; overflow: visible; }
+  #sports .section-head { margin-bottom: 10px; }
 
   /* grids: 2-up for compact tiles, 1-up for text-heavy ones */
   .grid { gap: 12px; }

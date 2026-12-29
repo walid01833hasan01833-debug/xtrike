@@ -1,6 +1,6 @@
 import { api } from '../lib/api.js';
 import { boot } from '../lib/layout.js';
-import { CATEGORY_META, SPORT_POPOUT, emptyState, errorState, icon, playerCard, refreshIcons, skeletons, tournamentCard } from '../lib/ui.js';
+import { CATEGORY_META, SPORT_POPOUT, emptyState, errorState, icon, playerCard, refreshIcons, skeletons, tournamentCard } from '../lib/ui.js?v=20261229';
 
 boot({ active: 'home' });
 
