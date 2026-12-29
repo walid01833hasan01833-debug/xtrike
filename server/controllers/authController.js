@@ -45,6 +45,8 @@ exports.register = asyncHandler(async (req, res) => {
     googleId = g.sub;
     emailVerified = true;
     avatar = g.avatar || undefined;
+    if (!phone) throw new ApiError(422, 'Phone number is required', { phone: 'Phone number is required' });
+    if (!district) throw new ApiError(422, 'District is required', { district: 'District is required' });
   }
 
   if (await User.exists({ email })) throw new ApiError(409, 'An account with this email already exists');

@@ -31,6 +31,18 @@ function applyGoogleProfileToRegister(profile) {
   if (nameInput && !nameInput.value.trim()) {
     nameInput.value = profile.name || '';
   }
+  const phoneInput = form.querySelector('#phone');
+  const distInput = form.querySelector('#district');
+  if (phoneInput) {
+    phoneInput.required = true;
+    const lbl = phoneInput.closest('.field')?.querySelector('label');
+    if (lbl && !lbl.querySelector('.req')) lbl.innerHTML = 'Phone number <span class="req">*</span>';
+  }
+  if (distInput) {
+    distInput.required = true;
+    const lbl = distInput.closest('.field')?.querySelector('label');
+    if (lbl && !lbl.querySelector('.req')) lbl.innerHTML = 'District <span class="req">*</span>';
+  }
   form.dataset.googleToken = profile.googleToken || '';
   document.querySelector('.auth-divider')?.classList.add('hide');
   document.getElementById('google-btn-wrap')?.classList.add('hide');
@@ -134,6 +146,15 @@ function applyGoogleProfileToRegister(profile) {
       hideAlert();
       showFieldErrors(form, {});
       const data = formObject(form);
+      if (form.dataset.googleToken) {
+        const errs = {};
+        if (!data.phone || !data.phone.trim()) errs.phone = 'Phone number is required';
+        if (!data.district || !data.district.trim()) errs.district = 'District is required';
+        if (Object.keys(errs).length) {
+          showFieldErrors(form, errs);
+          return;
+        }
+      }
       if (data.password !== data.confirmPassword) {
         showFieldErrors(form, { confirmPassword: 'Passwords do not match' });
         return;
