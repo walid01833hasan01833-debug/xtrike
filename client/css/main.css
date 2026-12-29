@@ -1019,6 +1019,11 @@ img { height: auto; }
   width: 100%;
   overflow: hidden;
   border-radius: var(--r);
+  transition: opacity 0.2s;
+}
+.google-wrap.loading {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .input.input-locked,

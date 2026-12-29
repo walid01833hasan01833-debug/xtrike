@@ -89,25 +89,40 @@ function applyGoogleProfileToRegister(profile) {
         callback: async (response) => {
           if (!response?.credential) return;
           hideAlert();
+          gWrap.classList.add('loading');
+          alertBox.className = 'alert info mt-2';
+          alertBox.textContent = 'Verifying your Google account…';
+          alertBox.classList.remove('hide');
+          const submitBtn = document.getElementById('submit-btn');
+          if (submitBtn) submitBtn.disabled = true;
+
           try {
             const res = await api.post('/auth/google', { credential: response.credential });
             if (res.exists) {
               clearUser();
-              toast(`Welcome back, ${res.user.name}`);
-              location.href = nextUrl || (res.user.role === 'admin' ? '/admin.html' : '/dashboard.html');
-            } else if (res.googleProfile) {
+              const dest = nextUrl || (res.user?.role === 'admin' ? '/admin.html' : '/dashboard.html');
+              window.location.assign(dest);
+              return;
+            }
+            if (res.googleProfile) {
               sessionStorage.setItem(GOOGLE_SIGNUP_KEY, JSON.stringify(res.googleProfile));
               if (isRegister) {
                 applyGoogleProfileToRegister(res.googleProfile);
                 toast('Google verified! Complete your details to finish signup.', 'info');
               } else {
                 const target = nextUrl ? `/register.html?next=${encodeURIComponent(nextUrl)}` : '/register.html';
-                location.href = target;
+                window.location.assign(target);
               }
+              return;
             }
+            throw new Error('Unexpected response from server');
           } catch (err) {
-            showAlert(err.message);
-            toast(err.message, 'error');
+            alertBox.className = 'alert error mt-2';
+            showAlert(err.message || 'Google sign-in failed. Please try again.');
+            toast(err.message || 'Google sign-in failed', 'error');
+          } finally {
+            gWrap.classList.remove('loading');
+            if (submitBtn) submitBtn.disabled = false;
           }
         },
       });
@@ -126,9 +141,10 @@ function applyGoogleProfileToRegister(profile) {
 
   if (isRegister) {
     const distSelect = document.getElementById('district');
+    const hasPendingGoogle = !!sessionStorage.getItem(GOOGLE_SIGNUP_KEY);
     try {
       const { districts } = await getMeta();
-      distSelect.innerHTML = options(districts, 'Dhaka', 'Select district');
+      distSelect.innerHTML = options(districts, hasPendingGoogle ? '' : 'Dhaka', 'Select district');
     } catch {
       distSelect.innerHTML = '<option value="">Select district</option>';
     }
