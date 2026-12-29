@@ -45,6 +45,7 @@ function applyGoogleProfileToRegister(profile) {
   }
   form.dataset.googleToken = profile.googleToken || '';
   document.querySelector('.auth-divider')?.classList.add('hide');
+  document.getElementById('google-caption')?.classList.add('hide');
   document.getElementById('google-btn-wrap')?.classList.add('hide');
   const alertBox = document.getElementById('auth-alert');
   if (alertBox) {
@@ -78,7 +79,7 @@ function applyGoogleProfileToRegister(profile) {
     || document.querySelector('meta[name="xtrike-google-client-id"]')?.getAttribute('content')
     || GOOGLE_CLIENT_ID;
 
-  if (gWrap && gClientId) {
+  if (isRegister && gWrap && gClientId) {
     const initGoogle = (tries = 0) => {
       if (!window.google?.accounts?.id) {
         if (tries < 40) setTimeout(() => initGoogle(tries + 1), 150);
