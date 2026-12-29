@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'xtrike-v20261229o';
+const CACHE_VERSION = 'xtrike-v20261229p';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 

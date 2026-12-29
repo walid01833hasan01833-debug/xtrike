@@ -126,25 +126,31 @@ exports.googleAuth = asyncHandler(async (req, res) => {
   }
 
   // New user: do NOT create in MongoDB yet and do NOT set any auth cookie
-  const googleToken = jwt.sign(
-    { purpose: 'google_signup', sub: payload.sub, email, name, avatar: picture || '' },
+  const pendingToken = jwt.sign(
+    { purpose: 'google_signup', provider: 'google', sub: payload.sub, email, name, avatar: picture || '' },
     jwtSecret,
     { expiresIn: '15m' }
   );
 
   return res.json({
     success: true,
-    exists: false,
-    googleProfile: { email, name, avatar: picture || '' },
-    googleToken,
+    needsPasswordSetup: true,
+    pendingToken,
+    profile: { email, name, avatar: picture || '' },
   });
 });
 
 exports.googleComplete = asyncHandler(async (req, res) => {
-  const { googleToken, password } = req.valid;
+  const pendingToken = req.valid.pendingToken || req.valid.googleToken;
+  const { password, confirmPassword } = req.valid;
+  if (!pendingToken) throw new ApiError(422, 'Google verification token is required');
+  if (confirmPassword !== undefined && password !== confirmPassword) {
+    throw new ApiError(422, 'Passwords do not match', { confirmPassword: 'Passwords do not match' });
+  }
+
   let g;
   try {
-    g = jwt.verify(googleToken, jwtSecret);
+    g = jwt.verify(pendingToken, jwtSecret);
   } catch {
     throw new ApiError(401, 'Google verification expired. Please continue with Gmail again.');
   }

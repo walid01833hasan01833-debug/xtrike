@@ -30,10 +30,15 @@ router.post('/google', authLimiter, validate({
   credential: { required: true, min: 20, max: 4096, label: 'Google credential' },
 }), c.googleAuth);
 
-router.post('/google/complete', authLimiter, validate({
-  googleToken: { required: true, min: 20, max: 4096, label: 'Google verification token' },
+const completeRules = validate({
+  pendingToken: { min: 20, max: 4096, label: 'Pending token' },
+  googleToken: { min: 20, max: 4096, label: 'Google verification token' },
   password: { type: 'string', required: true, min: 6, max: 72, label: 'Password' },
-}), c.googleComplete);
+  confirmPassword: { type: 'string', min: 6, max: 72, label: 'Confirm password' },
+});
+
+router.post('/google/complete-signup', authLimiter, completeRules, c.googleComplete);
+router.post('/google/complete', authLimiter, completeRules, c.googleComplete);
 
 router.post('/logout', c.logout);
 router.get('/me', authenticate, c.me);

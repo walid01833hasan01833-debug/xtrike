@@ -13,7 +13,7 @@ function showTransitionLoader(title = 'Signing you in…', subtitle = 'Preparing
   document.body.appendChild(el);
 }
 
-function openGooglePasswordModal(profile, googleToken, nextUrl) {
+function openGooglePasswordModal(profile, pendingToken, nextUrl) {
   const html = `
     <div class="stack">
       <div class="google-summary">
@@ -59,9 +59,10 @@ function openGooglePasswordModal(profile, googleToken, nextUrl) {
 
     setBusy(btn, true, 'Creating account…');
     try {
-      const res = await api.post('/auth/google/complete', {
-        googleToken,
+      const res = await api.post('/auth/google/complete-signup', {
+        pendingToken,
         password: d.password,
+        confirmPassword: d.confirmPassword,
       });
       clearUser();
       m.close();
@@ -130,10 +131,10 @@ function openGooglePasswordModal(profile, googleToken, nextUrl) {
               window.location.assign(dest);
               return;
             }
-            if (res.exists === false && res.googleProfile && res.googleToken) {
+            if (res.needsPasswordSetup && res.profile && res.pendingToken) {
               loader?.remove();
               gWrap.classList.remove('loading');
-              openGooglePasswordModal(res.googleProfile, res.googleToken, nextUrl);
+              openGooglePasswordModal(res.profile, res.pendingToken, nextUrl);
               return;
             }
             throw new Error('Could not complete Google sign-in. Please try again.');
