@@ -24,7 +24,7 @@ function populateSports() {
 
 async function load() {
   $('podium').innerHTML = '';
-  $('lb-table').innerHTML = skeletons(2);
+  $('lb-table').innerHTML = skeletons(6, 'row');
   try {
     const res = await api.get('/leaderboard', { ...state, limit: 50 });
     const rows = res.leaderboard || [];

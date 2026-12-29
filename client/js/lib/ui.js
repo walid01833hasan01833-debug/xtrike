@@ -64,7 +64,34 @@ export function stars(value, max = 5) {
   return `<span class="stars" aria-label="${Number(value || 0).toFixed(1)} out of 5">${Array.from({ length: max }, (_, i) => `<span class="${i < full ? '' : 'off'}">${icon('star')}</span>`).join('')}</span>`;
 }
 
-export const skeletons = (n = 6, cls = 'tall') => Array.from({ length: n }, () => `<div class="skeleton ${cls}"></div>`).join('');
+export const skeletons = (n = 6, type = 'tall') => {
+  if (type === 'player') {
+    return Array.from({ length: n }, () => `
+      <div class="card sk-card sk-player" aria-hidden="true">
+        <div class="row" style="gap:12px"><span class="sk sk-circle"></span><div class="grow stack-sm"><span class="sk sk-line w70"></span><span class="sk sk-line w50"></span></div></div>
+        <div class="row" style="gap:6px"><span class="sk sk-pill"></span><span class="sk sk-pill"></span></div>
+        <div class="sk-stats"><span class="sk sk-line"></span><span class="sk sk-line"></span><span class="sk sk-line"></span></div>
+        <span class="sk sk-btn"></span>
+      </div>`).join('');
+  }
+  if (type === 'tournament') {
+    return Array.from({ length: n }, () => `
+      <div class="card sk-card sk-tournament" aria-hidden="true">
+        <div class="sk sk-banner"></div>
+        <div class="stack-sm" style="padding:16px 18px"><span class="sk sk-line w80"></span><span class="sk sk-line w60"></span><span class="sk sk-line w50"></span><span class="sk sk-btn" style="margin-top:8px"></span></div>
+      </div>`).join('');
+  }
+  if (type === 'stat') {
+    return Array.from({ length: n }, () => `
+      <div class="stat-card sk-card" aria-hidden="true">
+        <span class="sk sk-ic"></span><span class="sk sk-line w40" style="height:28px"></span><span class="sk sk-line w60"></span>
+      </div>`).join('');
+  }
+  if (type === 'row') {
+    return `<div class="card card-pad stack" aria-hidden="true">${Array.from({ length: n }, () => `<div class="row" style="gap:12px"><span class="sk sk-circle sm"></span><span class="sk sk-line w40"></span><span class="sk sk-line w20" style="margin-left:auto"></span></div>`).join('')}</div>`;
+  }
+  return Array.from({ length: n }, () => `<div class="skeleton ${type}" aria-hidden="true"></div>`).join('');
+};
 export const emptyState = ({ icon: ic = 'inbox', title, text = '', action = '' }) =>
   `<div class="state"><div class="ic">${icon(ic)}</div><h3>${esc(title)}</h3><p>${esc(text)}</p>${action}</div>`;
 export const errorState = (msg = 'Something went wrong while loading this section.', retry = true) =>

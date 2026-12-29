@@ -123,11 +123,36 @@ function wireNotifications() {
   setInterval(loadUnread, 60000);
 }
 
+function setupOfflineAndSW() {
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+  let bar = document.getElementById('offline-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'offline-bar';
+    bar.className = 'offline-bar hide';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = `${icon('wifi-off', 'i-sm')} <span>You are offline — showing cached content. Live actions require internet.</span>`;
+    document.body.prepend(bar);
+    refreshIcons(bar);
+  }
+  const sync = () => {
+    const offline = navigator.onLine === false;
+    bar.classList.toggle('hide', !offline);
+    document.body.classList.toggle('is-offline', offline);
+  };
+  window.addEventListener('online', sync);
+  window.addEventListener('offline', sync);
+  sync();
+}
+
 /**
  * Renders shared chrome and resolves the session.
  * opts.auth: 'member' | 'admin' | undefined  (guards the page)
  */
 export async function boot({ active, auth } = {}) {
+  setupOfflineAndSW();
   const user = await getUser();
   const navEl = document.getElementById('site-nav');
   navEl.className = 'nav';

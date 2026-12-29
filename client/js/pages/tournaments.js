@@ -15,7 +15,7 @@ const state = {
 
 async function load() {
   const grid = $('t-grid');
-  grid.innerHTML = skeletons(6);
+  grid.innerHTML = skeletons(6, 'tournament');
   $('t-count').textContent = 'Loading…';
   try {
     const res = await api.get('/tournaments', { ...state, limit: 9 });

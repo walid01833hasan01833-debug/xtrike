@@ -26,7 +26,7 @@ function populatePositions() {
 
 async function loadFeatured() {
   const el = $('featured-grid');
-  el.innerHTML = skeletons(4);
+  el.innerHTML = skeletons(4, 'player');
   try {
     const res = await api.get('/players/featured', { category: metaInfo.name, sport: activeSport, limit: 4 });
     const list = Array.isArray(res?.players) ? res.players : [];
@@ -37,7 +37,7 @@ async function loadFeatured() {
 
 async function loadPlayers() {
   const el = $('players-grid');
-  el.innerHTML = skeletons(8);
+  el.innerHTML = skeletons(8, 'player');
   try {
     const res = await api.get('/players', {
       category: metaInfo.name, sport: activeSport,
@@ -55,7 +55,7 @@ async function loadPlayers() {
 
 async function loadTournaments() {
   const el = $('tournaments-grid');
-  el.innerHTML = skeletons(6);
+  el.innerHTML = skeletons(6, 'tournament');
   try {
     const res = await api.get('/tournaments', { category: metaInfo.name, sport: activeSport, limit: 12 });
     el.innerHTML = res.tournaments.length
@@ -67,7 +67,7 @@ async function loadTournaments() {
 
 async function loadLeaderboard() {
   const el = $('lb-body');
-  el.innerHTML = skeletons(2);
+  el.innerHTML = skeletons(5, 'row');
   try {
     const res = await api.get('/leaderboard', {
       category: metaInfo.name, sport: activeSport, district: $('lb-dist').value, period: $('lb-period').value, limit: 30,

@@ -57,7 +57,7 @@ function syncUrl() {
 async function load() {
   syncUrl();
   const grid = $('player-grid');
-  grid.innerHTML = skeletons(8);
+  grid.innerHTML = skeletons(8, 'player');
   $('result-count').textContent = 'Searching…';
   try {
     const res = await api.get('/players', {

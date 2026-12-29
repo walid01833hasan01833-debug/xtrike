@@ -24,6 +24,9 @@ export class ApiError extends Error {
 }
 
 async function request(method, path, { body, params, form } = {}) {
+  if (method !== 'GET' && typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new ApiError('You are offline. Connect to the internet to complete this action.', 0);
+  }
   let url = `${API_BASE}/api${path}`;
   if (params) {
     const q = new URLSearchParams();

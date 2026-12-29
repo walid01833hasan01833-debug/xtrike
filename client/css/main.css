@@ -41,7 +41,7 @@
   --shadow-2: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
   --nav-h: 64px;
   --maxw: 1200px;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ------------------------------- base ------------------------------- */
@@ -1099,3 +1099,77 @@ img { height: auto; }
   border-radius: 50%;
   animation: spin 0.75s linear infinite;
 }
+
+/* ==========================================================================
+   SITE-WIDE SKELETONS, OFFLINE BAR & GPU-ACCELERATED MOTION
+   ========================================================================== */
+.sk {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--bg-2);
+  border-radius: var(--r-sm);
+}
+.sk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  animation: shimmer 1.35s var(--ease) infinite;
+  will-change: transform;
+}
+.sk-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sk-tournament { padding: 0; overflow: hidden; }
+.sk-banner { width: 100%; aspect-ratio: 16 / 9; border-radius: 0; }
+.sk-circle { width: 64px; height: 64px; border-radius: 50%; flex: none; }
+.sk-circle.sm { width: 32px; height: 32px; }
+.sk-ic { width: 38px; height: 38px; border-radius: 10px; }
+.sk-line { height: 12px; width: 100%; }
+.sk-line.w80 { width: 80%; }
+.sk-line.w70 { width: 70%; }
+.sk-line.w60 { width: 60%; }
+.sk-line.w50 { width: 50%; }
+.sk-line.w40 { width: 40%; }
+.sk-line.w20 { width: 20%; }
+.sk-pill { height: 22px; width: 72px; border-radius: 999px; }
+.sk-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px 0; border-block: 1px solid var(--border); }
+.sk-btn { height: 34px; width: 100%; border-radius: var(--r-sm); }
+
+/* Non-intrusive offline indicator */
+.offline-bar {
+  position: sticky;
+  top: 0;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(245, 158, 11, 0.14);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+  color: #FCD34D;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Smooth GPU-accelerated motion (300ms-420ms) */
+.card-hover,
+.btn,
+.sport-card.sport-pop-card .sport-inner,
+.sport-pop-visual img,
+.dropdown-panel,
+.modal {
+  transition-timing-function: var(--ease);
+}
+.card-hover { transition: transform 0.34s var(--ease), border-color 0.34s var(--ease), box-shadow 0.34s var(--ease); }
+.btn { transition: transform 0.28s var(--ease), background 0.28s var(--ease), border-color 0.28s var(--ease), opacity 0.28s var(--ease); }
+.modal { animation: rise 0.34s var(--ease); }
+.dropdown.open .dropdown-panel { animation: pop 0.26s var(--ease); }
+main { animation: fade 0.36s var(--ease); }

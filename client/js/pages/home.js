@@ -26,9 +26,9 @@ function sportCards() {
     </a>`).join('');
 }
 
-async function section(el, loader, render, empty) {
+async function section(el, loader, render, empty, skType = 'player', skCount = 4) {
   const run = async () => {
-    el.innerHTML = skeletons(4);
+    el.innerHTML = skeletons(skCount, skType);
     try {
       const items = await loader();
       el.innerHTML = items.length ? items.map(render).join('') : `<div style="grid-column:1/-1">${emptyState(empty)}</div>`;
@@ -46,24 +46,25 @@ section($('featured-players'), async () => {
   const res = await api.get('/players/featured', { limit: 4 });
   return Array.isArray(res?.players) ? res.players : [];
 }, playerCard,
-  { icon: 'users', title: 'No featured players yet', text: 'Approved, verified players will appear here.' });
+  { icon: 'users', title: 'No featured players yet', text: 'Approved, verified players will appear here.' }, 'player', 4);
 section($('top-players'), async () => {
   const res = await api.get('/players/top-rated', { limit: 4 });
   return Array.isArray(res?.players) ? res.players : [];
 }, playerCard,
-  { icon: 'star', title: 'No ratings yet', text: 'Players appear here after their first completed, rated hire.' });
+  { icon: 'star', title: 'No ratings yet', text: 'Players appear here after their first completed, rated hire.' }, 'player', 4);
 section($('upcoming-tournaments'), async () => {
   const res = await api.get('/tournaments', { phase: 'open', limit: 3 });
   return Array.isArray(res?.tournaments) ? res.tournaments : [];
 }, tournamentCard,
-  { icon: 'trophy', title: 'No open tournaments right now', text: 'Check back soon, or host your own.', action: '<a class="btn btn-primary btn-sm" href="/tournament-new.html">Host a tournament</a>' });
+  { icon: 'trophy', title: 'No open tournaments right now', text: 'Check back soon, or host your own.', action: '<a class="btn btn-primary btn-sm" href="/tournament-new.html">Host a tournament</a>' }, 'tournament', 3);
 section($('recent-tournaments'), async () => {
   const res = await api.get('/tournaments', { sort: 'newest', limit: 3 });
   return Array.isArray(res?.tournaments) ? res.tournaments : [];
 }, tournamentCard,
-  { icon: 'trophy', title: 'Nothing posted yet', text: 'New approved tournaments show up here.' });
+  { icon: 'trophy', title: 'Nothing posted yet', text: 'New approved tournaments show up here.' }, 'tournament', 3);
 
 (async () => {
+  $('platform-stats').innerHTML = skeletons(4, 'stat');
   try {
     const res = await api.get('/stats');
     const stats = res?.stats || {};
