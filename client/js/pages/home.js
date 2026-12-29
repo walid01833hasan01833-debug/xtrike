@@ -1,6 +1,6 @@
 import { api } from '../lib/api.js';
 import { boot } from '../lib/layout.js';
-import { CATEGORY_META, SPORT_IMG, emptyState, errorState, icon, playerCard, refreshIcons, skeletons, tournamentCard } from '../lib/ui.js';
+import { CATEGORY_META, SPORT_POPOUT, emptyState, errorState, icon, playerCard, refreshIcons, skeletons, tournamentCard } from '../lib/ui.js';
 
 boot({ active: 'home' });
 
@@ -10,9 +10,18 @@ function sportCards() {
   const cats = [['cricket', 'Cricket'], ['football', 'Football'], ['esports', 'Esports'], ['others', 'Others']];
   const sub = { cricket: 'Batters · Bowlers · Keepers', football: 'Strikers · Keepers · Defenders', esports: 'PUBG · Free Fire · eFootball', others: 'Futsal · Tape Tennis · Kabaddi' };
   $('sport-cards').innerHTML = cats.map(([slug, name]) => `
-    <a class="sport-card" href="/sport.html?c=${slug}">
-      <div class="bg" style="background-image:url('${SPORT_IMG[name]}')"></div>
-      <div class="body"><span class="badge accent">${icon(CATEGORY_META[slug].icon)} ${sub[slug]}</span><h3 class="mt-1">${name}</h3><span class="go">Explore ${icon('arrow-right')}</span></div>
+    <a class="sport-card sport-pop-card sport-pop-${slug}" href="/sport.html?c=${slug}">
+      <div class="sport-pop-visual" aria-hidden="true">
+        <span class="sport-pop-shadow"></span>
+        <img src="${SPORT_POPOUT[slug]}" alt="" loading="lazy" decoding="async">
+      </div>
+      <div class="sport-inner">
+        <div class="body">
+          <span class="badge accent">${icon(CATEGORY_META[slug].icon)} ${sub[slug]}</span>
+          <h3 class="mt-1">${name}</h3>
+          <span class="go">Explore ${icon('arrow-right')}</span>
+        </div>
+      </div>
     </a>`).join('');
 }
 

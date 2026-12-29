@@ -14,6 +14,12 @@ export const SPORT_IMG = {
   Esports: '/assets/img/esports.svg',
   Others: '/assets/img/others.svg',
 };
+export const SPORT_POPOUT = {
+  cricket: '/assets/img/popout-cricket.webp',
+  football: '/assets/img/popout-football.webp',
+  esports: '/assets/img/popout-esports.webp',
+  others: '/assets/img/popout-others.webp',
+};
 export const CATEGORY_META = {
   cricket: { name: 'Cricket', icon: 'trophy', blurb: 'Batters, bowlers, all-rounders and keepers for club, corporate and tape-ball matches.' },
   football: { name: 'Football', icon: 'goal', blurb: 'Goalkeepers, defenders, midfielders and strikers for 11-a-side and 7-a-side football.' },

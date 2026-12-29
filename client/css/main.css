@@ -270,17 +270,147 @@ input[type='date'], input[type='datetime-local'] { color-scheme: dark; }
   .hero-stats { grid-template-columns: repeat(4, 1fr); }
 }
 
-/* ---------------------------- sport category cards ---------------------------- */
-.sport-card { position: relative; display: flex; align-items: flex-end; min-height: 280px; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--border); isolation: isolate; background: var(--card); transition: transform 0.3s var(--ease), border-color 0.3s; }
-.sport-card .bg { position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: center; transition: transform 0.6s var(--ease); }
-.sport-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(11, 18, 32, 0.96) 8%, rgba(11, 18, 32, 0.45) 55%, rgba(11, 18, 32, 0.15)); }
-.sport-card:hover { transform: translateY(-4px); border-color: var(--accent-line); }
-.sport-card:hover .bg { transform: scale(1.06); }
-.sport-card .body { padding: 20px; width: 100%; }
-.sport-card h3 { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
-.sport-card .go { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 0.85rem; font-weight: 600; margin-top: 10px; }
-.sport-card .go svg { transition: transform 0.2s; }
-.sport-card:hover .go svg { transform: translateX(4px); }
+/* ---------------------------- sport category cards (pop-out layout) ---------------------------- */
+#sports { overflow: visible; }
+#sport-cards { overflow: visible; row-gap: 36px; column-gap: 22px; margin-top: 18px; }
+.sport-card.sport-pop-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 310px;
+  padding-top: 96px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  isolation: isolate;
+  text-decoration: none;
+}
+.sport-card.sport-pop-card::after { display: none; }
+.sport-card.sport-pop-card:hover { transform: none; border-color: transparent; }
+
+/* Inner card holding title, tags, and Explore CTA */
+.sport-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 205px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse 85% 65% at 78% 12%, rgba(198, 243, 107, 0.08), transparent 62%),
+    linear-gradient(160deg, #162235 0%, #101829 68%, #0d131f 100%);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: flex-end;
+  overflow: visible;
+  transition: border-color 0.28s var(--ease), box-shadow 0.28s var(--ease), transform 0.28s var(--ease);
+}
+.sport-inner .body {
+  position: relative;
+  z-index: 3;
+  padding: 20px;
+  width: 100%;
+  background: linear-gradient(0deg, rgba(13, 19, 31, 0.94) 18%, rgba(13, 19, 31, 0.58) 72%, transparent 100%);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+.sport-card.sport-pop-card .badge {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sport-card.sport-pop-card h3 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.sport-card.sport-pop-card .go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.sport-card.sport-pop-card .go svg { transition: transform 0.22s var(--ease); }
+
+/* Elevated pop-out cutout layer extending outside the inner box */
+.sport-pop-visual {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
+.sport-pop-shadow {
+  position: absolute;
+  left: 16%;
+  right: 10%;
+  bottom: 58px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(5, 9, 18, 0.85) 0%, rgba(5, 9, 18, 0.42) 52%, transparent 78%);
+  filter: blur(8px);
+  z-index: 0;
+}
+.sport-pop-visual img {
+  position: absolute;
+  z-index: 1;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.72));
+  transition: transform 0.38s var(--ease), filter 0.38s var(--ease);
+}
+
+/* Subject-specific breakout framing */
+.sport-pop-cricket .sport-pop-visual img {
+  height: 280px;
+  max-width: 96%;
+  right: -8px;
+  top: -12px;
+}
+.sport-pop-football .sport-pop-visual img {
+  height: 256px;
+  max-width: 104%;
+  right: -12px;
+  top: 4px;
+}
+.sport-pop-esports .sport-pop-visual img {
+  width: 222px;
+  max-width: 98%;
+  right: -10px;
+  top: 12px;
+  transform: rotate(-6deg);
+}
+.sport-pop-others .sport-pop-visual img {
+  width: 230px;
+  max-width: 96%;
+  right: -8px;
+  top: 6px;
+}
+
+/* Subtle hover lift */
+.sport-card.sport-pop-card:hover .sport-inner {
+  border-color: var(--accent-line);
+  box-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(198, 243, 107, 0.14);
+  transform: translateY(-2px);
+}
+.sport-card.sport-pop-card:hover .go svg { transform: translateX(4px); }
+.sport-card.sport-pop-card:hover .sport-pop-visual img {
+  transform: translateY(-7px) scale(1.03);
+  filter: drop-shadow(0 24px 28px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 14px rgba(198, 243, 107, 0.16));
+}
+.sport-pop-esports:hover .sport-pop-visual img {
+  transform: translateY(-8px) rotate(-2deg) scale(1.04);
+}
 .art-bg { background: radial-gradient(circle at 80% 20%, var(--accent-soft), transparent 55%), linear-gradient(135deg, var(--bg-2), var(--card)); }
 
 /* ------------------------------ player card ------------------------------ */
@@ -495,8 +625,9 @@ input[type='date'], input[type='datetime-local'] { -webkit-appearance: none; app
 
 /* no sticky-hover jitter on touch devices */
 @media (hover: none) {
-  .card-hover:hover, .sport-card:hover, button.stat-card:hover { transform: none; }
-  .sport-card:hover .bg { transform: none; }
+  .card-hover:hover, .sport-card:hover, button.stat-card:hover, .sport-card.sport-pop-card:hover .sport-inner { transform: none; }
+  .sport-card:hover .bg, .sport-card.sport-pop-card:hover .sport-pop-visual img { transform: none; }
+  .sport-pop-esports:hover .sport-pop-visual img { transform: rotate(-6deg); }
 }
 
 @media (max-width: 959px) {
@@ -557,12 +688,19 @@ input[type='date'], input[type='datetime-local'] { -webkit-appearance: none; app
   .stat-card .num { font-size: 1.8rem; }
   .stat-card .ic { width: 34px; height: 34px; }
 
-  /* sport tiles */
-  #sport-cards { grid-template-columns: 1fr 1fr; }
-  .sport-card { min-height: 190px; }
-  .sport-card .body { padding: 14px; }
-  .sport-card .body .badge { display: none; }
-  .sport-card h3 { font-size: 1.5rem; margin-top: 0; }
+  /* sport pop-out tiles on mobile */
+  #sport-cards { grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 28px; margin-top: 8px; }
+  .sport-card.sport-pop-card { min-height: 214px; padding-top: 64px; }
+  .sport-inner { min-height: 150px; }
+  .sport-inner .body { padding: 12px 13px; }
+  .sport-card.sport-pop-card .body .badge { display: none; }
+  .sport-card.sport-pop-card h3 { font-size: 1.45rem; margin-top: 0; }
+  .sport-card.sport-pop-card .go { font-size: 0.8rem; margin-top: 4px; }
+  .sport-pop-shadow { bottom: 36px; height: 30px; }
+  .sport-pop-cricket .sport-pop-visual img { height: 176px; right: -4px; top: -6px; }
+  .sport-pop-football .sport-pop-visual img { height: 162px; right: -6px; top: 4px; }
+  .sport-pop-esports .sport-pop-visual img { width: 138px; right: -4px; top: 10px; }
+  .sport-pop-others .sport-pop-visual img { width: 146px; right: -4px; top: 8px; }
 
   /* home carousels: swipe horizontally instead of a very tall single column */
   .h-scroll-mobile { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: -16px; padding: 2px 16px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
