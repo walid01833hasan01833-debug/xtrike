@@ -1,7 +1,8 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
-const { jwtSecret, jwtExpiresIn, cookieSecure, cookieSameSite } = require('../config/env');
+const { jwtSecret, jwtExpiresIn, cookieSecure, cookieSameSite, googleClientId } = require('../config/env');
 const { COOKIE } = require('../middleware/auth');
 const { ApiError, asyncHandler } = require('../utils/helpers');
 const PlayerProfile = require('../models/PlayerProfile');
@@ -38,11 +39,64 @@ const DUMMY = bcrypt.hashSync('xtrike-dummy-password', 12);
 exports.login = asyncHandler(async (req, res) => {
   const { email, password } = req.valid;
   const user = await User.findOne({ email }).select('+password');
+  if (user && !user.password) {
+    throw new ApiError(400, 'This account uses Google Sign-In. Please continue with Google.');
+  }
   const ok = await bcrypt.compare(password, user ? user.password : DUMMY);
   if (!user || !ok) throw new ApiError(401, 'Incorrect email or password');
   if (user.status !== 'active') {
     throw new ApiError(403, `Your account is ${user.status}${user.statusReason ? `: ${user.statusReason}` : ''}`);
   }
+  const token = issue(res, user);
+  res.json({ success: true, user, token });
+});
+
+const googleClient = new OAuth2Client(googleClientId);
+
+exports.googleAuth = asyncHandler(async (req, res) => {
+  if (!googleClientId) throw new ApiError(500, 'Google Sign-In is not configured on the server');
+  const { credential } = req.valid;
+
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: googleClientId,
+    });
+    payload = ticket.getPayload();
+  } catch {
+    throw new ApiError(401, 'Invalid or expired Google sign-in token');
+  }
+
+  if (!payload || !payload.email || !payload.email_verified) {
+    throw new ApiError(401, 'Google account email must be verified');
+  }
+
+  const email = payload.email.toLowerCase().trim();
+  const name = String(payload.name || email.split('@')[0]).trim().slice(0, 80);
+  const picture = payload.picture ? String(payload.picture) : undefined;
+
+  let user = await User.findOne({ $or: [{ email }, { googleId: payload.sub }] });
+  if (user) {
+    if (user.status !== 'active') {
+      throw new ApiError(403, `Your account is ${user.status}${user.statusReason ? `: ${user.statusReason}` : ''}`);
+    }
+    let dirty = false;
+    if (!user.googleId) { user.googleId = payload.sub; dirty = true; }
+    if (!user.emailVerified) { user.emailVerified = true; dirty = true; }
+    if (!user.avatar && picture) { user.avatar = picture; dirty = true; }
+    if (dirty) await user.save();
+  } else {
+    user = await User.create({
+      name,
+      email,
+      googleId: payload.sub,
+      emailVerified: true,
+      avatar: picture,
+      role: 'member',
+    });
+  }
+
   const token = issue(res, user);
   res.json({ success: true, user, token });
 });
@@ -97,6 +151,7 @@ exports.deleteMe = asyncHandler(async (req, res) => {
 exports.changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.valid;
   const user = await User.findById(req.user._id).select('+password');
+  if (!user.password) throw new ApiError(400, 'Google accounts do not have a password set');
   if (!(await bcrypt.compare(currentPassword, user.password))) throw new ApiError(401, 'Current password is incorrect');
   user.password = await bcrypt.hash(newPassword, 12);
   await user.save();

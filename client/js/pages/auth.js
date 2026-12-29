@@ -1,4 +1,5 @@
 import { api, clearUser, getMeta, getUser } from '../lib/api.js';
+import { GOOGLE_CLIENT_ID } from '../lib/config.js';
 import { boot } from '../lib/layout.js';
 import { formObject, options, param, setBusy, showFieldErrors, toast } from '../lib/ui.js';
 
@@ -21,6 +22,47 @@ const isRegister = !!document.getElementById('register-form');
     alertBox.classList.remove('hide');
   };
   const hideAlert = () => alertBox.classList.add('hide');
+
+  // Wire "Continue with Google" (Google Identity Services)
+  const gWrap = document.getElementById('google-btn-wrap');
+  const gClientId = window.XTRIKE_GOOGLE_CLIENT_ID
+    || document.querySelector('meta[name="xtrike-google-client-id"]')?.getAttribute('content')
+    || GOOGLE_CLIENT_ID;
+
+  if (gWrap && gClientId) {
+    const initGoogle = (tries = 0) => {
+      if (!window.google?.accounts?.id) {
+        if (tries < 40) setTimeout(() => initGoogle(tries + 1), 150);
+        return;
+      }
+      window.google.accounts.id.initialize({
+        client_id: gClientId,
+        callback: async (response) => {
+          if (!response?.credential) return;
+          hideAlert();
+          try {
+            const res = await api.post('/auth/google', { credential: response.credential });
+            clearUser();
+            toast(`Welcome, ${res.user.name}`);
+            location.href = nextUrl || (res.user.role === 'admin' ? '/admin.html' : '/dashboard.html');
+          } catch (err) {
+            showAlert(err.message);
+            toast(err.message, 'error');
+          }
+        },
+      });
+      const width = Math.min(380, Math.max(240, gWrap.clientWidth || 360));
+      window.google.accounts.id.renderButton(gWrap, {
+        theme: 'filled_black',
+        size: 'large',
+        shape: 'rectangular',
+        text: 'continue_with',
+        logo_alignment: 'left',
+        width,
+      });
+    };
+    initGoogle();
+  }
 
   if (isRegister) {
     const distSelect = document.getElementById('district');

@@ -4,7 +4,9 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: [true, 'Name is required'], trim: true, minlength: 2, maxlength: 80 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 120 },
-    password: { type: String, required: true, select: false },
+    password: { type: String, select: false },
+    googleId: { type: String, sparse: true },
+    emailVerified: { type: Boolean, default: false },
     phone: { type: String, trim: true, maxlength: 20 },
     district: { type: String, trim: true, maxlength: 40 },
     role: { type: String, enum: ['member', 'admin'], default: 'member', index: true },

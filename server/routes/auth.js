@@ -25,6 +25,10 @@ router.post('/login', authLimiter, validate({
   password: { required: true, max: 72, label: 'Password' },
 }), c.login);
 
+router.post('/google', authLimiter, validate({
+  credential: { required: true, min: 20, max: 4096, label: 'Google credential' },
+}), c.googleAuth);
+
 router.post('/logout', c.logout);
 router.get('/me', authenticate, c.me);
 

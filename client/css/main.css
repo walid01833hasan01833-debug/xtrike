@@ -992,3 +992,31 @@ img { height: auto; }
   section.hero .hero-cta .btn { font-size: 0.8rem; padding: 0 8px; }
   .sport-card.sport-pop-card h3 { font-size: 1.2rem; }
 }
+
+/* Auth OR divider & Google Sign-In container */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.google-wrap {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--r);
+}
