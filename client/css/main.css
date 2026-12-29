@@ -556,13 +556,65 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-wi
 .state p { color: var(--muted); max-width: 42ch; font-size: 0.9rem; }
 
 /* ----------------------------- auth pages ----------------------------- */
-.auth { min-height: calc(100vh - var(--nav-h)); display: grid; }
-.auth-art { display: none; position: relative; background: url('/assets/img/hero.jpg') center / cover; border-right: 1px solid var(--border); }
-.auth-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg), rgba(11, 18, 32, 0.55)); }
+.auth {
+  position: relative;
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100dvh - var(--nav-h));
+  display: grid;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Mobile & tablet soft blurred athlete backdrop behind form */
+.auth::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  z-index: -2;
+  background: url('/assets/img/hero.jpg') 72% 32% / cover no-repeat;
+  filter: blur(12px) brightness(0.45) saturate(1.1);
+  transform: scale(1.06);
+}
+.auth::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 25%, rgba(11, 18, 32, 0.45), rgba(11, 18, 32, 0.88) 78%);
+}
+.auth-art {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg) url('/assets/img/hero.jpg') 74% 36% / cover no-repeat;
+  border-right: 1px solid var(--border);
+}
+.auth-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(11, 18, 32, 0.18) 0%, rgba(11, 18, 32, 0.42) 52%, rgba(11, 18, 32, 0.96) 100%),
+    linear-gradient(90deg, rgba(11, 18, 32, 0.25) 0%, transparent 45%, rgba(11, 18, 32, 0.55) 100%);
+}
 .auth-art .copy { position: absolute; z-index: 1; left: 48px; right: 48px; bottom: 48px; }
-.auth-form { display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
-.auth-card { width: 100%; max-width: 440px; }
-@media (min-width: 960px) { .auth { grid-template-columns: 1.05fr 1fr; } .auth-art { display: block; } }
+.auth-form { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: rgba(24, 36, 56, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+@media (min-width: 960px) {
+  .auth { grid-template-columns: 1.12fr 0.88fr; }
+  .auth::before, .auth::after { display: none; }
+  .auth-art { display: block; }
+  .auth-card { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (max-width: 640px) {
+  .auth-form { padding: 24px max(var(--edge, 16px), env(safe-area-inset-left)) 36px; align-items: flex-start; }
+  .auth-card { padding: 18px 16px; }
+}
 
 /* -------------------------- dashboard / admin shell -------------------------- */
 .shell { display: grid; gap: 24px; padding: 28px 0 64px; }
