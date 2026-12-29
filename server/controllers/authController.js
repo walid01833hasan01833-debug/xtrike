@@ -77,6 +77,7 @@ exports.googleAuth = asyncHandler(async (req, res) => {
   const picture = payload.picture ? String(payload.picture) : undefined;
 
   let user = await User.findOne({ $or: [{ email }, { googleId: payload.sub }] });
+  let isNewUser = false;
   if (user) {
     if (user.status !== 'active') {
       throw new ApiError(403, `Your account is ${user.status}${user.statusReason ? `: ${user.statusReason}` : ''}`);
@@ -87,6 +88,7 @@ exports.googleAuth = asyncHandler(async (req, res) => {
     if (!user.avatar && picture) { user.avatar = picture; dirty = true; }
     if (dirty) await user.save();
   } else {
+    isNewUser = true;
     user = await User.create({
       name,
       email,
@@ -98,7 +100,7 @@ exports.googleAuth = asyncHandler(async (req, res) => {
   }
 
   const token = issue(res, user);
-  res.json({ success: true, user, token });
+  res.json({ success: true, isNewUser, user, token });
 });
 
 exports.logout = (req, res) => {

@@ -43,8 +43,13 @@ const isRegister = !!document.getElementById('register-form');
           try {
             const res = await api.post('/auth/google', { credential: response.credential });
             clearUser();
-            toast(`Welcome, ${res.user.name}`);
-            location.href = nextUrl || (res.user.role === 'admin' ? '/admin.html' : '/dashboard.html');
+            if (res.isNewUser || !res.user?.district) {
+              toast(`Welcome, ${res.user.name}! Create your player profile.`);
+              location.href = '/dashboard.html#profiles';
+            } else {
+              toast(`Welcome back, ${res.user.name}`);
+              location.href = nextUrl || (res.user.role === 'admin' ? '/admin.html' : '/dashboard.html');
+            }
           } catch (err) {
             showAlert(err.message);
             toast(err.message, 'error');
