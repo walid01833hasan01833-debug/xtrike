@@ -11,11 +11,12 @@ function sportCards() {
   const sub = { cricket: 'Batters · Bowlers · Keepers', football: 'Strikers · Keepers · Defenders', esports: 'PUBG · Free Fire · eFootball', others: 'Futsal · Tape Tennis · Kabaddi' };
   $('sport-cards').innerHTML = cats.map(([slug, name]) => `
     <a class="sport-card sport-pop-card sport-pop-${slug}" href="/sport.html?c=${slug}">
+      <div class="sport-inner" aria-hidden="true"></div>
       <div class="sport-pop-visual" aria-hidden="true">
         <span class="sport-pop-shadow"></span>
         <img src="${SPORT_POPOUT[slug]}" alt="" loading="lazy" decoding="async">
       </div>
-      <div class="sport-inner">
+      <div class="sport-body">
         <div class="body">
           <span class="badge accent">${icon(CATEGORY_META[slug].icon)} ${sub[slug]}</span>
           <h3 class="mt-1">${name}</h3>
