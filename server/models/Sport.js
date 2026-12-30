@@ -10,6 +10,7 @@ const sportSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, maxlength: 60 },
     slug: { type: String, required: true, unique: true, lowercase: true },
     category: { type: String, enum: CATEGORIES, required: true, index: true },
+    group: { type: String, enum: ['Sports', 'Indoor', 'Esports'], default: 'Sports' },
     description: { type: String, trim: true, maxlength: 400 },
     positions: [{ type: String, trim: true, maxlength: 40 }],
     fields: [

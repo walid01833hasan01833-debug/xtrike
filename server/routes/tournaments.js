@@ -4,7 +4,7 @@ const r = require('../controllers/registrationController');
 const validate = require('../middleware/validate');
 const { authenticate, optionalAuth } = require('../middleware/auth');
 const { imageUpload } = require('../middleware/upload');
-const { DISTRICTS, FORMATS } = require('../utils/constants');
+const { COUNTRIES, FORMATS } = require('../utils/constants');
 
 const rules = {
   name: { required: true, min: 3, max: 120, label: 'Tournament name' },
@@ -14,7 +14,8 @@ const rules = {
   prize: { max: 120, label: 'Prize' },
   mode: { type: 'enum', enum: ['Venue', 'Online'], default: 'Venue', label: 'Mode' },
   venue: { max: 160, label: 'Venue' },
-  district: { type: 'enum', enum: DISTRICTS, label: 'District' },
+  country: { type: 'enum', enum: COUNTRIES, default: 'Bangladesh', label: 'Country' },
+  district: { min: 2, max: 60, label: 'District / State' },
   startDate: { type: 'date', required: true, label: 'Start date' },
   endDate: { type: 'date', required: true, label: 'End date' },
   slots: { type: 'number', int: true, min: 2, max: 1024, required: true, label: 'Slots' },

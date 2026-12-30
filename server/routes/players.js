@@ -3,12 +3,13 @@ const c = require('../controllers/playerController');
 const validate = require('../middleware/validate');
 const { authenticate, optionalAuth } = require('../middleware/auth');
 const { imageUpload } = require('../middleware/upload');
-const { DISTRICTS, AVAILABILITY } = require('../utils/constants');
+const { COUNTRIES, AVAILABILITY } = require('../utils/constants');
 
 const rules = {
   position: { max: 40, label: 'Position' },
   experience: { type: 'number', min: 0, max: 60, default: 0, label: 'Experience' },
-  district: { type: 'enum', enum: DISTRICTS, required: true, label: 'District' },
+  country: { type: 'enum', enum: COUNTRIES, default: 'Bangladesh', label: 'Country' },
+  district: { min: 2, max: 60, required: true, label: 'District / State' },
   availability: { type: 'enum', enum: AVAILABILITY, default: 'Available', label: 'Availability' },
   hireRate: { type: 'number', min: 0, max: 1000000, default: 0, label: 'Hire rate' },
   bio: { max: 800, label: 'Bio' },

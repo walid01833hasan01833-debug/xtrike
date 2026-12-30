@@ -1,7 +1,7 @@
 import { api, clearUser, getMeta, getUser } from '../lib/api.js';
 import { GOOGLE_CLIENT_ID } from '../lib/config.js';
 import { boot } from '../lib/layout.js';
-import { avatar, esc, fieldError, formObject, icon, openModal, options, param, refreshIcons, setBusy, showFieldErrors, toast } from '../lib/ui.js';
+import { avatar, esc, fieldError, formObject, icon, openModal, options, param, refreshIcons, setBusy, setupLocationField, showFieldErrors, toast } from '../lib/ui.js';
 
 const isRegister = !!document.getElementById('register-form');
 
@@ -161,11 +161,22 @@ function openGooglePasswordModal(profile, pendingToken, nextUrl) {
   }
 
   if (isRegister) {
+    const countrySelect = document.getElementById('country');
     const distSelect = document.getElementById('district');
+    const distLabel = document.getElementById('district-label');
     try {
-      const { districts } = await getMeta();
-      distSelect.innerHTML = options(districts, '', 'Select district');
+      const meta = await getMeta();
+      setupLocationField({
+        countryEl: countrySelect,
+        regionEl: distSelect,
+        regionLabelEl: distLabel,
+        meta,
+        initialCountry: 'Bangladesh',
+        initialRegion: '',
+        required: true,
+      });
     } catch {
+      countrySelect.innerHTML = '<option value="Bangladesh">Bangladesh</option>';
       distSelect.innerHTML = '<option value="">Select district</option>';
     }
 

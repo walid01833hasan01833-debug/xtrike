@@ -38,6 +38,7 @@ exports.list = asyncHandler(async (req, res) => {
   const filter = { status: 'Approved' };
   const ids = await sportIdsFor(q);
   if (ids) filter.sport = { $in: ids };
+  if (q.country) filter.country = String(q.country);
   if (q.district) filter.district = String(q.district);
   if (q.position) filter.position = String(q.position);
   if (q.availability) filter.availability = String(q.availability);
@@ -119,7 +120,7 @@ async function buildFields(req, sport) {
     details[f.key] = val;
   }
   const out = {
-    position: v.position, experience: v.experience, district: v.district, availability: v.availability,
+    position: v.position, experience: v.experience, country: v.country || 'Bangladesh', district: v.district, availability: v.availability,
     hireRate: v.hireRate, bio: v.bio, details,
     inGameId: sport.category === 'Esports' ? v.inGameId : undefined,
     inGameRank: sport.category === 'Esports' ? v.inGameRank : undefined,

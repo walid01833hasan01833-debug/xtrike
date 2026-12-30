@@ -1,6 +1,6 @@
 import { api, getMeta, getSports } from '../lib/api.js';
 import { boot } from '../lib/layout.js';
-import { debounce, emptyState, errorState, onRetry, options, pagination, param, refreshIcons, skeletons, tournamentCard } from '../lib/ui.js';
+import { debounce, emptyState, errorState, onRetry, options, pagination, param, refreshIcons, skeletons, sportOptgroups, tournamentCard } from '../lib/ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -34,7 +34,7 @@ async function load() {
 (async () => {
   await boot({ active: 'tournaments' });
   const [meta, sports] = await Promise.all([getMeta(), getSports()]);
-  $('t-sport').innerHTML = options(sports.map((s) => ({ value: s.slug, label: `${s.name} (${s.category})` })), state.sport, 'All sports');
+  $('t-sport').innerHTML = sportOptgroups(sports, state.sport, 'All sports / games', 'slug');
   $('t-district').innerHTML = options(meta.districts, state.district, 'All districts');
   $('t-fee').value = state.fee;
   $('t-q').value = state.q;

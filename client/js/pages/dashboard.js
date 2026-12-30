@@ -1,6 +1,6 @@
 import { api, clearUser, getMeta, getSports } from '../lib/api.js';
 import { boot, notifRow } from '../lib/layout.js';
-import { avatar, confirmDialog, emptyState, errorState, esc, fieldError, fmtDate, fmtMoney, formObject, icon, openModal, options, refreshIcons, setBusy, showFieldErrors, statusBadge, toast, verifiedMark } from '../lib/ui.js';
+import { avatar, confirmDialog, emptyState, errorState, esc, fieldError, fmtDate, fmtMoney, formObject, icon, openModal, options, refreshIcons, setBusy, setupLocationField, showFieldErrors, sportOptgroups, statusBadge, toast, verifiedMark } from '../lib/ui.js';
 
 const panel = document.getElementById('dash-panel');
 let user = null;
@@ -68,22 +68,38 @@ function ensureAccountDetails(onDone) {
   if (user.phone && user.district) { onDone(); return; }
   const html = `
     <form id="req-acc-form" class="stack" novalidate>
-      <p class="muted small">Add your contact number and district first so hirers and organizers can reach you.</p>
+      <p class="muted small">Add your contact number and location first so hirers and organizers can reach you.</p>
       <div class="field">
         <label for="ra-phone">Phone number <span class="req">*</span></label>
-        <input class="input" id="ra-phone" name="phone" type="tel" value="${esc(user.phone || '')}" placeholder="017XXXXXXXX" required>
+        <input class="input" id="ra-phone" name="phone" type="tel" value="${esc(user.phone || '')}" placeholder="+880 17XXXXXXXX" required>
         ${fieldError()}
       </div>
-      <div class="field">
-        <label for="ra-dist">District <span class="req">*</span></label>
-        <select class="select" id="ra-dist" name="district" required>${options(meta.districts, user.district || '', 'Select district')}</select>
-        ${fieldError()}
+      <div class="form-grid two">
+        <div class="field">
+          <label for="ra-country">Country <span class="req">*</span></label>
+          <select class="select" id="ra-country" name="country" required></select>
+          ${fieldError()}
+        </div>
+        <div class="field">
+          <label for="ra-dist" id="ra-dist-lbl">District <span class="req">*</span></label>
+          <select class="select" id="ra-dist" name="district" required></select>
+          ${fieldError()}
+        </div>
       </div>
     </form>`;
   const m = openModal({
     title: 'Complete your contact details',
     body: html,
     footer: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="ra-save">Save &amp; continue</button>`,
+  });
+  setupLocationField({
+    countryEl: m.el.querySelector('#ra-country'),
+    regionEl: m.el.querySelector('#ra-dist'),
+    regionLabelEl: m.el.querySelector('#ra-dist-lbl'),
+    meta,
+    initialCountry: user.country || 'Bangladesh',
+    initialRegion: user.district || '',
+    required: true,
   });
   const form = m.el.querySelector('#req-acc-form');
   const btn = m.el.querySelector('#ra-save');
@@ -117,7 +133,7 @@ function openProfileModal(existing = null) {
       <div class="form-grid two">
         <div class="field">
           <label for="pf-sport">Sport / Game <span class="req">*</span></label>
-          <select class="select" id="pf-sport" name="sport" ${isEdit ? 'disabled' : ''}>${options(sports.map((s) => ({ value: s._id, label: `${s.name} (${s.category})` })), existing ? existing.sport._id : '', 'Select sport')}</select>
+          <select class="select" id="pf-sport" name="sport" ${isEdit ? 'disabled' : ''}>${sportOptgroups(sports, existing ? existing.sport._id : '', 'Select sport / game', '_id')}</select>
           ${fieldError()}
         </div>
         <div class="field">
@@ -126,8 +142,13 @@ function openProfileModal(existing = null) {
           ${fieldError()}
         </div>
         <div class="field">
-          <label for="pf-dist">District <span class="req">*</span></label>
-          <select class="select" id="pf-dist" name="district" required>${options(meta.districts, existing ? existing.district : (user.district || ''), 'Select district')}</select>
+          <label for="pf-country">Country <span class="req">*</span></label>
+          <select class="select" id="pf-country" name="country" required></select>
+          ${fieldError()}
+        </div>
+        <div class="field">
+          <label for="pf-dist" id="pf-dist-lbl">District <span class="req">*</span></label>
+          <select class="select" id="pf-dist" name="district" required></select>
           ${fieldError()}
         </div>
         <div class="field">
@@ -169,6 +190,15 @@ function openProfileModal(existing = null) {
     title: isEdit ? `Edit ${existing.sport.name} profile` : 'Create player profile',
     body: html, wide: true,
     footer: `<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="pf-save">${isEdit ? 'Save changes' : 'Submit for approval'}</button>`,
+  });
+  setupLocationField({
+    countryEl: m.el.querySelector('#pf-country'),
+    regionEl: m.el.querySelector('#pf-dist'),
+    regionLabelEl: m.el.querySelector('#pf-dist-lbl'),
+    meta,
+    initialCountry: existing ? (existing.country || 'Bangladesh') : (user.country || 'Bangladesh'),
+    initialRegion: existing ? existing.district : (user.district || ''),
+    required: true,
   });
   const spSel = m.el.querySelector('#pf-sport');
   const posSel = m.el.querySelector('#pf-pos');
@@ -499,7 +529,7 @@ function openTeamModal() {
     <form id="tm-form" class="stack">
       <div class="form-grid two">
         <div class="field"><label>Team / Squad name <span class="req">*</span></label><input class="input" name="name" required></div>
-        <div class="field"><label>Sport / Game <span class="req">*</span></label><select class="select" name="sport">${options(sports.map((s) => ({ value: s._id, label: `${s.name} (${s.category === 'Esports' ? 'Squad' : 'Team'})` })), '', 'Select sport')}</select></div>
+        <div class="field"><label>Sport / Game <span class="req">*</span></label><select class="select" name="sport">${sportOptgroups(sports, '', 'Select sport / game', '_id')}</select></div>
       </div>
       <div class="field">
         <label>Roster members <span class="req">*</span></label>
@@ -588,7 +618,10 @@ function renderSettings() {
         <h3>Personal Info</h3>
         <div class="field"><label>Full name</label><input class="input" name="name" value="${esc(user.name)}" required></div>
         <div class="field"><label>Phone</label><input class="input" name="phone" value="${esc(user.phone || '')}"></div>
-        <div class="field"><label>District</label><select class="select" name="district">${options(meta.districts, user.district || '', 'Select district')}</select></div>
+        <div class="form-grid two">
+          <div class="field"><label>Country</label><select class="select" id="set-country" name="country"></select></div>
+          <div class="field"><label id="set-dist-lbl">District</label><select class="select" id="set-dist" name="district"></select></div>
+        </div>
         <div class="field"><label>Avatar image (optional)</label><input class="input" name="avatar" type="file" accept="image/jpeg,image/png,image/webp"></div>
         <button type="submit" class="btn btn-primary" id="save-set">Save changes</button>
       </form>
@@ -599,6 +632,15 @@ function renderSettings() {
         <button type="submit" class="btn btn-secondary" id="save-pw">Update password</button>
       </form>
     </div>`;
+  setupLocationField({
+    countryEl: panel.querySelector('#set-country'),
+    regionEl: panel.querySelector('#set-dist'),
+    regionLabelEl: panel.querySelector('#set-dist-lbl'),
+    meta,
+    initialCountry: user.country || 'Bangladesh',
+    initialRegion: user.district || '',
+    required: false,
+  });
   panel.querySelector('#prof-set').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = panel.querySelector('#save-set');

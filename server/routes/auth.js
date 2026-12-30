@@ -4,7 +4,7 @@ const validate = require('../middleware/validate');
 const { authenticate } = require('../middleware/auth');
 const { authLimiter } = require('../middleware/security');
 const { imageUpload } = require('../middleware/upload');
-const { DISTRICTS } = require('../utils/constants');
+const { COUNTRIES } = require('../utils/constants');
 
 const PASSWORD = {
   type: 'string', required: true, min: 8, max: 72, label: 'Password',
@@ -17,7 +17,8 @@ router.post('/register', authLimiter, validate({
   email: { type: 'email', required: true },
   password: PASSWORD,
   phone: { ...PHONE, required: true },
-  district: { type: 'enum', enum: DISTRICTS, required: true, label: 'District' },
+  country: { type: 'enum', enum: COUNTRIES, default: 'Bangladesh', label: 'Country' },
+  district: { min: 2, max: 60, required: true, label: 'District / State' },
   googleToken: { max: 4096, label: 'Google token' },
 }), c.register);
 
@@ -46,7 +47,8 @@ router.get('/me', authenticate, c.me);
 router.patch('/me', authenticate, imageUpload('avatar', 'xtrike/avatars'), validate({
   name: { min: 2, max: 80, label: 'Name' },
   phone: PHONE,
-  district: { type: 'enum', enum: DISTRICTS, label: 'District' },
+  country: { type: 'enum', enum: COUNTRIES, label: 'Country' },
+  district: { min: 2, max: 60, label: 'District / State' },
 }), c.updateMe);
 
 router.delete('/me', authenticate, c.deleteMe);

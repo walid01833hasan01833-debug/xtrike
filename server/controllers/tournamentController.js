@@ -35,6 +35,7 @@ exports.list = asyncHandler(async (req, res) => {
   const and = [];
   const ids = await sportIdsFor(q);
   if (ids) filter.sport = { $in: ids };
+  if (q.country) filter.country = String(q.country);
   if (q.district) filter.district = String(q.district);
   if (q.from || q.to) {
     filter.startDate = {};

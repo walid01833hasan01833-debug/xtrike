@@ -260,6 +260,76 @@ export const options = (list, selected, placeholder) =>
     return `<option value="${esc(v)}" ${String(v) === String(selected) ? 'selected' : ''}>${esc(l)}</option>`;
   }).join('')}`;
 
+/** Renders categorized <optgroup> options for Sports, Indoor, and Esports. */
+export function sportOptgroups(sports, selected = '', placeholder = 'Select sport / game', valueField = '_id') {
+  const INDOOR_SLUGS = new Set(['table-tennis', 'chess', 'carrom', 'pool-snooker', 'bowling']);
+  const groups = { Sports: [], Indoor: [], Esports: [] };
+  (sports || []).forEach((s) => {
+    const g = s.group || (s.category === 'Esports' ? 'Esports' : INDOOR_SLUGS.has(s.slug) ? 'Indoor' : 'Sports');
+    (groups[g] || groups.Sports).push(s);
+  });
+  const head = placeholder !== undefined ? `<option value="">${esc(placeholder)}</option>` : '';
+  return head + Object.entries(groups)
+    .filter(([, list]) => list.length)
+    .map(([label, list]) => `<optgroup label="${esc(label)}">${list.map((s) => {
+      const val = s[valueField] ?? s._id ?? s.slug;
+      return `<option value="${esc(val)}" ${String(val) === String(selected) ? 'selected' : ''}>${esc(s.name)}</option>`;
+    }).join('')}</optgroup>`)
+    .join('');
+}
+
+/**
+ * Wires a cascading Country -> District / State-Region control.
+ * Swaps cleanly between <select> (preset regions) and <input> (custom region/city).
+ */
+export function setupLocationField({ countryEl, regionEl, regionLabelEl, meta, initialCountry = 'Bangladesh', initialRegion = '', required = false }) {
+  if (!countryEl || !regionEl || !meta) return;
+  const countries = meta.countries || ['Bangladesh', 'Other'];
+  const regionsMap = meta.regionsByCountry || { Bangladesh: meta.districts || [] };
+  countryEl.innerHTML = options(countries, initialCountry || 'Bangladesh');
+
+  let currentControl = regionEl;
+  const controlId = regionEl.id;
+  const controlName = regionEl.getAttribute('name') || 'district';
+
+  const renderRegion = (country, presetVal = '') => {
+    const isBD = country === 'Bangladesh';
+    if (regionLabelEl) {
+      regionLabelEl.innerHTML = `${isBD ? 'District' : 'State / Region'}${required ? ' <span class="req">*</span>' : ''}`;
+    }
+    const list = regionsMap[country];
+    if (Array.isArray(list) && list.length) {
+      if (currentControl.tagName !== 'SELECT') {
+        const sel = document.createElement('select');
+        sel.className = 'select';
+        sel.id = controlId;
+        sel.name = controlName;
+        if (required) sel.required = true;
+        currentControl.replaceWith(sel);
+        currentControl = sel;
+      }
+      const placeholder = isBD ? 'Select district' : 'Select state / region';
+      currentControl.innerHTML = options(list, list.includes(presetVal) ? presetVal : '', placeholder);
+    } else {
+      if (currentControl.tagName !== 'INPUT') {
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'input';
+        inp.id = controlId;
+        inp.name = controlName;
+        inp.placeholder = 'Enter state, city or region';
+        if (required) inp.required = true;
+        currentControl.replaceWith(inp);
+        currentControl = inp;
+      }
+      currentControl.value = presetVal || '';
+    }
+  };
+
+  renderRegion(countryEl.value, initialRegion);
+  countryEl.addEventListener('change', () => renderRegion(countryEl.value, ''));
+}
+
 /** Wires retry buttons rendered by errorState(). */
 export function onRetry(container, fn) {
   container.addEventListener('click', (e) => { if (e.target.closest('[data-retry]')) fn(); });

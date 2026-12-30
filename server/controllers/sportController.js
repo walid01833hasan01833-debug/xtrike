@@ -2,7 +2,8 @@ const Sport = require('../models/Sport');
 const PlayerProfile = require('../models/PlayerProfile');
 const Tournament = require('../models/Tournament');
 const { ApiError, asyncHandler, slugify, isObjectId } = require('../utils/helpers');
-const { CATEGORIES, DISTRICTS, AVAILABILITY, FORMATS } = require('../utils/constants');
+const { CATEGORIES, DISTRICTS, COUNTRIES, REGIONS_BY_COUNTRY, AVAILABILITY, FORMATS } = require('../utils/constants');
+const { ensureDefaultSports } = require('../services/defaultSports');
 
 /** "Label=opt1,opt2" -> select field, "Label" -> text field (one per line) */
 function parseFields(text) {
@@ -23,14 +24,23 @@ const parsePositions = (text) =>
   String(text || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20);
 
 exports.meta = (req, res) =>
-  res.json({ success: true, categories: CATEGORIES, districts: DISTRICTS, availability: AVAILABILITY, formats: FORMATS });
+  res.json({
+    success: true,
+    categories: CATEGORIES,
+    districts: DISTRICTS,
+    countries: COUNTRIES,
+    regionsByCountry: REGIONS_BY_COUNTRY,
+    availability: AVAILABILITY,
+    formats: FORMATS,
+  });
 
 exports.list = asyncHandler(async (req, res) => {
+  await ensureDefaultSports();
   const filter = {};
   const includeInactive = req.query.all === '1' && req.user && req.user.role === 'admin';
   if (!includeInactive) filter.active = true;
   if (req.query.category && CATEGORIES.includes(req.query.category)) filter.category = req.query.category;
-  const sports = await Sport.find(filter).sort({ category: 1, name: 1 }).lean();
+  const sports = await Sport.find(filter).sort({ group: 1, category: 1, name: 1 }).lean();
   res.json({ success: true, sports });
 });
 

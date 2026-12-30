@@ -1,6 +1,6 @@
 import { api, getMeta, getSports } from '../lib/api.js';
 import { boot } from '../lib/layout.js';
-import { avatar, emptyState, errorState, esc, options, param, refreshIcons, skeletons, stars, verifiedMark } from '../lib/ui.js';
+import { avatar, emptyState, errorState, esc, options, param, refreshIcons, skeletons, sportOptgroups, stars, verifiedMark } from '../lib/ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -19,7 +19,7 @@ function renderCats() {
 
 function populateSports() {
   const list = state.category ? allSports.filter((s) => s.category.toLowerCase() === state.category.toLowerCase()) : allSports;
-  $('lb-sport').innerHTML = options(list.map((s) => ({ value: s.slug, label: s.name })), state.sport, 'All sports in section');
+  $('lb-sport').innerHTML = sportOptgroups(list, state.sport, 'All sports in section', 'slug');
 }
 
 async function load() {

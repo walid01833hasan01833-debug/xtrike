@@ -1,10 +1,11 @@
-const CACHE_VERSION = 'xtrike-v20261229p';
+const CACHE_VERSION = 'xtrike-v20261230';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 
 const APP_SHELL = [
   '/',
   '/index.html',
+  '/manifest.webmanifest',
   '/players.html',
   '/tournaments.html',
   '/leaderboard.html',

@@ -25,7 +25,7 @@ function issue(res, user) {
 }
 
 exports.register = asyncHandler(async (req, res) => {
-  const { name, password, phone, district, googleToken } = req.valid;
+  const { name, password, phone, country, district, googleToken } = req.valid;
   let email = req.valid.email;
   let googleId;
   let emailVerified = false;
@@ -46,7 +46,7 @@ exports.register = asyncHandler(async (req, res) => {
     emailVerified = true;
     avatar = g.avatar || undefined;
     if (!phone) throw new ApiError(422, 'Phone number is required', { phone: 'Phone number is required' });
-    if (!district) throw new ApiError(422, 'District is required', { district: 'District is required' });
+    if (!district) throw new ApiError(422, 'District / State is required', { district: 'District / State is required' });
   }
 
   if (await User.exists({ email })) throw new ApiError(409, 'An account with this email already exists');
@@ -56,6 +56,7 @@ exports.register = asyncHandler(async (req, res) => {
     email,
     password: hash,
     phone,
+    country: country || 'Bangladesh',
     district,
     googleId,
     emailVerified,
@@ -186,9 +187,10 @@ exports.logout = (req, res) => {
 exports.me = (req, res) => res.json({ success: true, user: req.user });
 
 exports.updateMe = asyncHandler(async (req, res) => {
-  const { name, phone, district } = req.valid;
+  const { name, phone, country, district } = req.valid;
   if (name !== undefined) req.user.name = name;
   if (phone !== undefined) req.user.phone = phone;
+  if (country !== undefined) req.user.country = country;
   if (district !== undefined) req.user.district = district;
   if (req.uploadedPath) {
     const oldUrl = req.user.avatar;

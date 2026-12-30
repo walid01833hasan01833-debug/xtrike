@@ -1,6 +1,6 @@
 import { api, clearUser, getMeta, getSports } from '../lib/api.js';
 import { boot } from '../lib/layout.js';
-import { fieldError, formObject, openModal, options, param, setBusy, showFieldErrors, toInputDate, toast } from '../lib/ui.js';
+import { fieldError, formObject, openModal, options, param, setBusy, setupLocationField, showFieldErrors, sportOptgroups, toInputDate, toast } from '../lib/ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -57,9 +57,17 @@ const $ = (id) => document.getElementById(id);
     });
   });
 
-  $('sport').innerHTML = options(sports.map((s) => ({ value: s._id, label: `${s.name} (${s.category})` })), '', 'Select sport');
+  $('sport').innerHTML = sportOptgroups(sports, '', 'Select sport / game', '_id');
   $('format').innerHTML = options(meta.formats, 'Knockout');
-  $('district').innerHTML = options(meta.districts, 'Dhaka', 'Select district');
+  setupLocationField({
+    countryEl: $('country'),
+    regionEl: $('district'),
+    regionLabelEl: $('district-label'),
+    meta,
+    initialCountry: user.country || 'Bangladesh',
+    initialRegion: user.district || '',
+    required: false,
+  });
 
   const toggleMode = () => {
     const online = $('mode').value === 'Online';

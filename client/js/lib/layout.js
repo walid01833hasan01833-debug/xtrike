@@ -63,13 +63,13 @@ const footerHtml = () => `
   <div class="footer-grid">
     <div>
       <a class="brand" href="/"><img src="/assets/logo-mark.svg" alt=""><span>X<b>TRIKE</b></span></a>
-      <p class="muted small mt-1" style="max-width:38ch">Discover players, hire talent and run tournaments across Bangladesh - for cricket, football, esports, futsal, tape tennis and more.</p>
+      <p class="muted small mt-1" style="max-width:38ch">Discover players, hire talent and run tournaments worldwide — for cricket, football, esports, indoor games and more.</p>
     </div>
     <div><h4>Sports</h4><ul><li><a href="/sport.html?c=cricket">Cricket</a></li><li><a href="/sport.html?c=football">Football</a></li><li><a href="/sport.html?c=esports">Esports</a></li><li><a href="/sport.html?c=others">Others</a></li></ul></div>
     <div><h4>Platform</h4><ul><li><a href="/players.html">Find players</a></li><li><a href="/tournaments.html">Tournaments</a></li><li><a href="/leaderboard.html">Leaderboard</a></li><li><a href="/tournament-new.html">Host a tournament</a></li></ul></div>
     <div><h4>Company</h4><ul><li><a href="/about.html">About XTRIKE</a></li><li><a href="/about.html#contact">Contact</a></li><li><a href="/register.html">Create account</a></li><li><a href="/login.html">Log in</a></li></ul></div>
   </div>
-  <div class="footer-bottom"><span>© ${new Date().getFullYear()} XTRIKE. Built for Bangladeshi sport.</span><span>Payments are agreed between parties - XTRIKE only records the amount.</span></div>
+  <div class="footer-bottom"><span>© ${new Date().getFullYear()} XTRIKE. Built for players worldwide.</span><span>Payments are agreed between parties - XTRIKE only records the amount.</span></div>
 </div>`;
 
 function wireDropdowns() {

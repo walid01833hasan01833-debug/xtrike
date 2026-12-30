@@ -10,7 +10,8 @@ const playerProfileSchema = new mongoose.Schema(
     playerName: { type: String, required: true, trim: true }, // denormalised for search
     position: { type: String, trim: true, maxlength: 40 },
     experience: { type: Number, min: 0, max: 60, default: 0 },
-    district: { type: String, required: true, trim: true, maxlength: 40, index: true },
+    country: { type: String, trim: true, maxlength: 60, default: 'Bangladesh', index: true },
+    district: { type: String, required: true, trim: true, maxlength: 60, index: true },
     availability: { type: String, enum: AVAILABILITY, default: 'Available' },
     hireRate: { type: Number, min: 0, max: 1000000, default: 0 }, // BDT per match/event
     bio: { type: String, trim: true, maxlength: 800 },

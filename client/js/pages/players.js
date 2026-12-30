@@ -1,6 +1,6 @@
 import { api, getMeta, getSports } from '../lib/api.js';
 import { boot } from '../lib/layout.js';
-import { debounce, emptyState, errorState, onRetry, options, pagination, param, playerCard, refreshIcons, skeletons } from '../lib/ui.js';
+import { debounce, emptyState, errorState, onRetry, options, pagination, param, playerCard, refreshIcons, skeletons, sportOptgroups } from '../lib/ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -28,7 +28,7 @@ function renderChips() {
 
 function populateSports() {
   const filtered = state.category ? allSports.filter((s) => s.category.toLowerCase() === state.category.toLowerCase()) : allSports;
-  $('f-sport').innerHTML = options(filtered.map((s) => ({ value: s.slug, label: s.name })), state.sport, 'All sports');
+  $('f-sport').innerHTML = sportOptgroups(filtered, state.sport, 'All sports / games', 'slug');
   populatePositions();
 }
 
