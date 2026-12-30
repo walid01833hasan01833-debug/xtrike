@@ -42,4 +42,10 @@ module.exports = {
     apiSecret: process.env.CLOUDINARY_API_SECRET || '',
   },
   googleClientId: (process.env.GOOGLE_CLIENT_ID || '1053144637255-0k9aj0dcdbn46584fj8jt564mn6ufbvu.apps.googleusercontent.com').trim(),
+  adminEmails: new Set(
+    (process.env.ADMIN_EMAILS || '')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+  ),
 };

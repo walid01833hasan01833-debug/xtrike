@@ -22,7 +22,7 @@ router.get('/featured', c.featured);
 router.get('/top-rated', c.topRated);
 router.get('/mine', authenticate, c.mine);
 router.get('/:id', optionalAuth, c.get);
-router.post('/', authenticate, imageUpload('photo', 'xtrike/players'), validate({ sport: { type: 'objectId', required: true, label: 'Sport' }, ...rules }), c.create);
+router.post('/', authenticate, imageUpload('photo', 'xtrike/players'), validate({ sport: { required: true, min: 1, max: 60, label: 'Sport' }, ...rules }), c.create);
 router.patch('/:id', authenticate, imageUpload('photo', 'xtrike/players'), validate(rules), c.update);
 router.delete('/:id', authenticate, c.remove);
 

@@ -27,7 +27,7 @@ router.get('/', c.list);
 router.get('/mine', authenticate, c.mine);
 router.get('/:id', optionalAuth, c.get);
 
-router.post('/', authenticate, imageUpload('banner', 'xtrike/tournaments'), validate({ sport: { type: 'objectId', required: true, label: 'Sport' }, ...rules }), c.create);
+router.post('/', authenticate, imageUpload('banner', 'xtrike/tournaments'), validate({ sport: { required: true, min: 1, max: 60, label: 'Sport' }, ...rules }), c.create);
 router.patch('/:id', authenticate, imageUpload('banner', 'xtrike/tournaments'), validate(rules), c.update);
 router.patch('/:id/start', authenticate, c.start);
 router.post('/:id/results', authenticate, validate({ summary: { max: 1000, label: 'Summary' } }), c.publishResults);
@@ -55,7 +55,7 @@ regRouter.delete('/:id', r.withdraw);
 const teamRouter = require('express').Router();
 teamRouter.use(authenticate);
 teamRouter.get('/mine', r.myTeams);
-teamRouter.post('/', validate({ name: { required: true, min: 2, max: 60, label: 'Team name' }, sport: { type: 'objectId', required: true, label: 'Sport' } }), r.createTeam);
+teamRouter.post('/', validate({ name: { required: true, min: 2, max: 60, label: 'Team name' }, sport: { required: true, min: 1, max: 60, label: 'Sport' } }), r.createTeam);
 teamRouter.patch('/:id', validate({ name: { min: 2, max: 60, label: 'Team name' } }), r.updateTeam);
 teamRouter.delete('/:id', r.deleteTeam);
 

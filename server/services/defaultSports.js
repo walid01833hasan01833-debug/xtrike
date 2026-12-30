@@ -1,5 +1,5 @@
 const Sport = require('../models/Sport');
-const { slugify } = require('../utils/helpers');
+const { slugify, isObjectId, escapeRegex } = require('../utils/helpers');
 
 /**
  * Default categorized sports & games catalog.
@@ -72,4 +72,18 @@ async function ensureDefaultSports() {
   }
 }
 
-module.exports = { DEFAULT_SPORTS, ensureDefaultSports };
+/** Resolves a sport by ObjectId, slug, or case-insensitive name (auto-ensuring defaults). */
+async function resolveSport(input) {
+  if (!input) return null;
+  await ensureDefaultSports();
+  const raw = String(input).trim();
+  if (isObjectId(raw)) {
+    const byId = await Sport.findById(raw);
+    if (byId) return byId;
+  }
+  const slug = slugify(raw);
+  const rx = new RegExp(`^${escapeRegex(raw)}$`, 'i');
+  return Sport.findOne({ $or: [{ slug }, { name: rx }] });
+}
+
+module.exports = { DEFAULT_SPORTS, ensureDefaultSports, resolveSport };

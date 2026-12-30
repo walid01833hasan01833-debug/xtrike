@@ -5,6 +5,7 @@ const { ApiError, asyncHandler, escapeRegex, isObjectId, parsePaging, pageMeta }
 const { CATEGORIES } = require('../utils/constants');
 const { notify } = require('../services/notify');
 const { deleteAsset } = require('../services/cloudinary');
+const { resolveSport } = require('../services/defaultSports');
 
 const POPULATE = [
   { path: 'user', select: 'name avatar district' },
@@ -136,7 +137,7 @@ exports.create = asyncHandler(async (req, res) => {
   if (!req.user.phone || !req.user.district) {
     throw new ApiError(422, 'Please add your phone number and district in Edit Profile before creating a player profile');
   }
-  const sport = await Sport.findById(req.valid.sport);
+  const sport = await resolveSport(req.valid.sport);
   if (!sport || !sport.active) throw new ApiError(404, 'Sport not found');
   if (await PlayerProfile.exists({ user: req.user._id, sport: sport._id })) {
     throw new ApiError(409, `You already have a ${sport.name} profile. Edit it instead.`);

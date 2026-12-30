@@ -2,7 +2,9 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
-const { isProd, jwtSecret, jwtExpiresIn, cookieSecure, cookieSameSite, googleClientId } = require('../config/env');
+const { isProd, jwtSecret, jwtExpiresIn, cookieSecure, cookieSameSite, googleClientId, adminEmails } = require('../config/env');
+
+const roleForEmail = (email) => (adminEmails.has(String(email || '').trim().toLowerCase()) ? 'admin' : 'member');
 const { COOKIE } = require('../middleware/auth');
 const { ApiError, asyncHandler } = require('../utils/helpers');
 const PlayerProfile = require('../models/PlayerProfile');
@@ -117,6 +119,7 @@ exports.googleAuth = asyncHandler(async (req, res) => {
       throw new ApiError(403, `Your account is ${user.status}${user.statusReason ? `: ${user.statusReason}` : ''}`);
     }
     let dirty = false;
+    if (adminEmails.has(email) && user.role !== 'admin') { user.role = 'admin'; dirty = true; }
     if (!user.googleId) { user.googleId = payload.sub; dirty = true; }
     if (!user.emailVerified) { user.emailVerified = true; dirty = true; }
     if (!user.avatar && picture) { user.avatar = picture; dirty = true; }
@@ -126,7 +129,7 @@ exports.googleAuth = asyncHandler(async (req, res) => {
     return res.json({ success: true, exists: true, user, token });
   }
 
-  // New user: do NOT create in MongoDB yet and do NOT set any auth cookie
+  // New user (member or admin): do NOT create in MongoDB yet and do NOT set any auth cookie
   const pendingToken = jwt.sign(
     { purpose: 'google_signup', provider: 'google', sub: payload.sub, email, name, avatar: picture || '' },
     jwtSecret,
@@ -135,6 +138,7 @@ exports.googleAuth = asyncHandler(async (req, res) => {
 
   return res.json({
     success: true,
+    exists: false,
     needsPasswordSetup: true,
     pendingToken,
     profile: { email, name, avatar: picture || '' },
@@ -172,7 +176,7 @@ exports.googleComplete = asyncHandler(async (req, res) => {
     googleId: g.sub,
     emailVerified: true,
     avatar: g.avatar || undefined,
-    role: 'member',
+    role: roleForEmail(email),
   });
 
   const token = issue(res, user);

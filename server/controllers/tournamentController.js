@@ -8,6 +8,7 @@ const { ApiError, asyncHandler, escapeRegex, isObjectId, parsePaging, pageMeta }
 const { CATEGORIES } = require('../utils/constants');
 const { notify, notifyMany } = require('../services/notify');
 const { deleteAsset } = require('../services/cloudinary');
+const { resolveSport } = require('../services/defaultSports');
 
 const POPULATE = [
   { path: 'sport', select: 'name slug category' },
@@ -125,7 +126,7 @@ exports.create = asyncHandler(async (req, res) => {
     throw new ApiError(422, 'Please add your phone number and district in Edit Profile before hosting a tournament');
   }
   const v = req.valid;
-  const sport = await Sport.findById(v.sport);
+  const sport = await resolveSport(v.sport);
   if (!sport || !sport.active) throw new ApiError(404, 'Sport not found');
   checkDates(v);
   if (v.registrationDeadline < new Date()) throw new ApiError(422, 'Registration deadline must be in the future');

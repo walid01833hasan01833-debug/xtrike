@@ -6,6 +6,7 @@ const PlayerProfile = require('../models/PlayerProfile');
 const { phaseOf } = Tournament;
 const { ApiError, asyncHandler, isObjectId } = require('../utils/helpers');
 const { notify } = require('../services/notify');
+const { resolveSport } = require('../services/defaultSports');
 
 /* ------------------------------ Teams / squads ------------------------------ */
 
@@ -29,7 +30,7 @@ exports.myTeams = asyncHandler(async (req, res) => {
 });
 
 exports.createTeam = asyncHandler(async (req, res) => {
-  const sport = await Sport.findById(req.valid.sport);
+  const sport = await resolveSport(req.valid.sport);
   if (!sport || !sport.active) throw new ApiError(404, 'Sport not found');
   const team = await Team.create({
     name: req.valid.name, sport: sport._id, captain: req.user._id,
